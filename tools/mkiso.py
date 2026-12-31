@@ -55,7 +55,9 @@ def main():
     pvd[128:132] = both16(SECTOR // 256)
     pvd[132:140] = both32(10)
     pvd[140:144] = struct.pack('<I', root_lba)
-    pvd[148:156] = struct.pack('>I', root_lba)
+    pvd[144:148] = struct.pack('>I', root_lba)   # path table (BE) - same LBA here
+    pvd[148:152] = struct.pack('<I', root_lba)   # optional path table (LE)
+    pvd[152:156] = struct.pack('>I', root_lba)   # optional path table (BE)
     pvd[156:190] = dir_record(b'\0', root_lba, SECTOR, 2, name_bytes=b'\0')
     pvd[881] = 1
     iso[pvd_lba*SECTOR:(pvd_lba+1)*SECTOR] = pvd
@@ -91,13 +93,13 @@ def main():
     cat[1] = 0                     # platform 80x86
     cat[2:4] = b'\0\0'
     cat[4:28] = b'OS-WINDOWS-REPLACED'.ljust(24, b'\0')
+    cat[30] = 0x55; cat[31] = 0xAA      # validation key, set before the sum
     struct.pack_into('<H', cat, 28, 0)   # checksum placeholder
     cs = 0
     for i in range(0, 32, 2):
         cs = (cs + struct.unpack_from('<H', cat, i)[0]) & 0xFFFF
     cs = (-cs) & 0xFFFF
-    struct.pack_into('<H', cat, 28, cs)
-    cat[30] = 0x55; cat[31] = 0xAA
+    struct.pack_into('<H', cat, 28, cs)  # ... so the 16 words sum to zero
     # initial/default entry (32 bytes at offset 32)
     e = 32
     cat[e] = 0x88                  # bootable
@@ -126,6 +128,8 @@ def main():
     iso[16*SECTOR:17*SECTOR] = pvd
     # fix catalog load RBA is 21
 
+    assert len(iso) % SECTOR == 0, len(iso)
+    assert len(pvd) == SECTOR and len(brvd) == SECTOR and len(cat) == SECTOR
     open(out_path, 'wb').write(iso)
     print('mkiso: %s (%d bytes, %d sectors, boot image at LBA 21)' % (out_path, len(iso), len(iso)//SECTOR))
 
