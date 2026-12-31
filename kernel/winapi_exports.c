@@ -175,7 +175,7 @@ extern u32 CDECL win32__adjust_fdiv();
 extern u32 CDECL win32___setusermatherr(u32);
 extern u32 CDECL win32__initterm(u32, u32);
 extern u32 CDECL win32___getmainargs(u32, u32, u32, u32, u32);
-extern u32 CDECL win32__acmdln();
+extern char *win32_data__acmdln;
 extern u32 CDECL win32__except_handler3();
 extern u32 CDECL win32__XcptFilter(u32, u32);
 extern u32 CDECL win32_exit(u32);
@@ -358,7 +358,7 @@ const struct winapi_export winapi_exports[] = {
     { "msvcrt.dll", "__setusermatherr", (winapi_proc)win32___setusermatherr },
     { "msvcrt.dll", "_initterm", (winapi_proc)win32__initterm },
     { "msvcrt.dll", "__getmainargs", (winapi_proc)win32___getmainargs },
-    { "msvcrt.dll", "_acmdln", (winapi_proc)win32__acmdln },
+    { "msvcrt.dll", "_acmdln", (winapi_proc)&win32_data__acmdln },
     { "msvcrt.dll", "_except_handler3", (winapi_proc)win32__except_handler3 },
     { "msvcrt.dll", "_XcptFilter", (winapi_proc)win32__XcptFilter },
     { "msvcrt.dll", "exit", (winapi_proc)win32_exit },
@@ -372,5 +372,5 @@ const struct winapi_export winapi_exports[] = {
     { 0, 0, 0 }
 };
 const int winapi_export_count = 182;
-static const unsigned char winapi_nargs_tbl[] = { 1, 0, 1, 0, 1, 0, 1, 2, 3, 2, 2, 2, 2, 1, 2, 1, 0, 3, 3, 4, 7, 5, 5, 1, 2, 4, 1, 1, 2, 1, 0, 0, 0, 4, 3, 1, 1, 3, 2, 1, 1, 2, 3, 1, 4, 6, 1, 4, 1, 1, 12, 2, 1, 1, 4, 5, 1, 1, 1, 4, 4, 4, 3, 2, 2, 2, 3, 4, 2, 1, 1, 1, 2, 2, 1, 2, 2, 2, 1, 0, 1, 6, 1, 1, 0, 0, 1, 1, 2, 2, 3, 7, 1, 3, 5, 0, 2, 4, 1, 12, 4, 4, 2, 2, 2, 2, 4, 4, 5, 1, 3, 3, 4, 4, 4, 2, 5, 2, 4, 4, 3, 5, 4, 4, 2, 3, 4, 4, 130, 5, 5, 4, 3, 4, 3, 5, 2, 2, 2, 1, 3, 1, 1, 2, 9, 1, 1, 5, 4, 6, 4, 3, 12, 2, 2, 1, 2, 5, 6, 6, 6, 9, 1, 130, 129, 128, 128, 128, 129, 130, 133, 128, 128, 130, 129, 129, 128, 128, 129, 128, 1, 3 };
+static const unsigned char winapi_nargs_tbl[] = { 1, 0, 1, 0, 1, 0, 1, 2, 3, 2, 2, 2, 2, 1, 2, 1, 0, 3, 3, 4, 7, 5, 5, 1, 2, 4, 1, 1, 2, 1, 0, 0, 0, 4, 3, 1, 1, 3, 2, 1, 1, 2, 3, 1, 4, 6, 1, 4, 1, 1, 12, 2, 1, 1, 4, 5, 1, 1, 1, 4, 4, 4, 3, 2, 2, 2, 3, 4, 2, 1, 1, 1, 2, 2, 1, 2, 2, 2, 1, 0, 1, 6, 1, 1, 0, 0, 1, 1, 2, 2, 3, 7, 1, 3, 5, 0, 2, 4, 1, 12, 4, 4, 2, 2, 2, 2, 4, 4, 5, 1, 3, 3, 4, 4, 4, 2, 5, 2, 4, 4, 3, 5, 4, 4, 2, 3, 4, 4, 130, 5, 5, 4, 3, 4, 3, 5, 2, 2, 2, 1, 3, 1, 1, 2, 9, 1, 1, 5, 4, 6, 4, 3, 12, 2, 2, 1, 2, 5, 6, 6, 6, 9, 1, 130, 129, 128, 128, 128, 129, 130, 133, 0, 128, 130, 129, 129, 128, 128, 129, 128, 1, 3 };
 u32 winapi_nargs_export(int i) { return (i >= 0 && i < winapi_export_count) ? winapi_nargs_tbl[i] : 0; }

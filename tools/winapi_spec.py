@@ -347,3 +347,12 @@ if __name__ == "__main__":
 # (wsprintfW) also read their extra arguments from the live app stack.
 # All of msvcrt is cdecl (only the Windows DLLs are stdcall), plus wsprintfW.
 CDECL = {a[1] for a in APIS if a[0] == "msvcrt"} | {"wsprintfW", "wsprintfA"}
+
+# Data imports: these names are *variables*, not functions.  An app resolves
+# the import to the address of the variable and then reads the pointer stored
+# there (msvcrt's `_acmdln` is a `char *` holding the command line).  Exporting
+# them as a function makes the app dereference the function's machine code as
+# a pointer: it "works" only by luck (the first opcode bytes happen to land in
+# mapped memory) and crashes on real hardware where they don't.  The generator
+# emits `u32 win32_data_<name>` for each of these instead of a prototype.
+DATA = {"_acmdln"}

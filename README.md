@@ -171,6 +171,7 @@ tools/            build-time generators and image builders (all Python):
   elf2pe.py       ELF32 -> PE32 with import directory, IAT, .reloc
   mkfat12.py mkimage.py mkiso.py pad_kernel.py
   test_harness.c test_harness.ld build_test.sh run_unicorn.py  (test rig)
+  run_kernel.py check_board.py  (boot the real kernel.bin under Unicorn)
 ```
 
 ### Boot contract
@@ -242,8 +243,28 @@ clicks injected into the mouse driver (button `1` = left, `2` = right), and
 `build/test/screen.ppm` is the resulting framebuffer (convert with Pillow to
 PNG).
 
+`tools/run_kernel.py` is the next level up: instead of the re-hosted harness it
+loads the **real** `build/kernel.bin` at 1 MB with the bootinfo block stage 2
+builds, fakes the COM1/LFB/PIT, and drives the kernel's own main loop:
+
+```sh
+ICON=winmine STOP_LOOP=80 /tmp/venv/bin/python tools/run_kernel.py   # real kernel, 1024x768
+LAUNCH_SEQ=winmine,winmine STOP_LOOP=60 /tmp/venv/bin/python tools/run_kernel.py
+/tmp/venv/bin/python tools/check_board.py build/kernel_screen.ppm
+```
+
+It exists because the harness hides real bugs (it has no interrupts, no window
+manager and a different memory map).  Two such bugs were fixed after the OS
+first booted on a real VM: `_acmdln` was exported as a function although msvcrt
+declares it as a `char *` **variable** (the app dereferenced our opcode bytes
+as a string pointer), and an app's GDI memory DCs/bitmaps were never released,
+so launching winmine a second time found the 16-slot DC pool exhausted - the
+header painted (`SetDIBitsToDevice` draws straight to the screen) but the
+`BitBlt`-based playfield came out empty.
+
 `make test` runs the whole regression headlessly (notepad, mines and the real
-winmine, asserting each starts and winmine responds to a click); it expects
+winmine through the harness, then the real kernel binary with winmine launched
+twice, asserting the playfield is actually painted); it expects
 the test interpreter at `/tmp/venv/bin/python` unless you pass
 `TESTPY=/path/to/python`.
 

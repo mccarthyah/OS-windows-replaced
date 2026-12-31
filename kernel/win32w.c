@@ -215,11 +215,29 @@ void *WINAPI win32_CreateCompatibleBitmap(u32 hdc, int w, int h)
     for (int i = 0; i < MAX_GBMP; i++)
         if (!gbmps[i].used) {
             u32 *px = (u32*)heap_alloc((u32)((u32)w * (u32)h * 4));
-            if (!px) return 0;
+            if (!px) return 0;   /* heap exhausted: the app paints nothing */
             gbmps[i].used = 1; gbmps[i].w = w; gbmps[i].h = h; gbmps[i].px = px;
             return (void*)(HBMP_TAG | (u32)i);
         }
     return 0;
+}
+
+/* Release every GDI object owned by the app that is being torn down.
+ *
+ * The GUI destroys an app's windows but nothing ever freed its memory DCs and
+ * bitmaps (msvcrt's exit path does not run winmine's cleanup, and our bump
+ * allocator cannot reclaim the pixels anyway).  winmine creates 16 memory DCs
+ * - one per sprite sheet - at startup, so a second launch found the 16-slot DC
+ * pool empty: CreateCompatibleDC returned 0, every SelectObject/BitBlt went
+ * nowhere, and the window painted its header (SetDIBitsToDevice straight to
+ * the screen) but an empty playfield.  Called from pe_run_file before an app
+ * is replaced and when an app exits. */
+void gdi_release_app_objects(void)
+{
+    for (int i = 0; i < MAX_GDC; i++) { gdcs[i].used = 0; gdcs[i].sel_bmp = 0; }
+    for (int i = 0; i < MAX_GBMP; i++) {
+        if (gbmps[i].used) { gbmps[i].used = 0; gbmps[i].w = gbmps[i].h = 0; gbmps[i].px = 0; }
+    }
 }
 
 u32 WINAPI win32_DeleteObject(u32 obj)
@@ -853,7 +871,8 @@ void WINAPI win32_OutputDebugStringA(u32 s)
 /* msvcrt CRT startup helpers                                          */
 /* ------------------------------------------------------------------ */
 static u32 fmode_val = 0, commode_val = 0;
-static char *acmdln_buf = "winmine.exe";
+extern char win32_acmdln_str[];
+static char *acmdln_buf = win32_acmdln_str;
 
 u32 CDECL win32__controlfp(u32 newc, u32 mask) { (void)newc; (void)mask; return 0x9001Fu; }
 void CDECL win32___set_app_type(u32 t) { (void)t; }
@@ -890,7 +909,11 @@ void CDECL win32___getmainargs(u32 argc, u32 argv, u32 env, int glob, u32 start)
     if (start) *(u32*)start = 0;
     (void)glob;
 }
-u32 CDECL win32__acmdln(void) { return (u32)acmdln_buf; }
+/* _acmdln is a *data* import in msvcrt: a `char *` variable, not a function.
+ * The IAT slot for it must hold the address of this variable (the generator
+ * does that), and the app dereferences it to get the command-line string. */
+char win32_acmdln_str[] = "winmine.exe";
+char *win32_data__acmdln = win32_acmdln_str;
 void CDECL win32_exit(u32 code) { pe_app_exit(code); }
 void CDECL win32__exit(u32 code) { pe_app_exit(code); }
 void CDECL win32__cexit(void) {}

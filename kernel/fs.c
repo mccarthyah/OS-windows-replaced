@@ -102,6 +102,8 @@ static void scan_dir(u32 lba, u32 nsec, const char *dirname)
             f->first_cluster = *(u16*)(e + 26);
             f->attr = attr;
             f->used = 1;
+            f->cache = 0;
+            f->cache_size = 0;
             strncpy(f->dir, dirname, sizeof(f->dir)-1);
             f->dir[sizeof(f->dir)-1] = 0;
             nfiles++;
@@ -172,6 +174,11 @@ int fs_exists(const char *path)
     return 1;
 }
 
+/* The ramdisk is read-only, so each file's contents are parsed once and the
+ * resulting heap buffer is kept.  fs_open used to allocate a fresh copy on
+ * every call: the bump allocator never frees, so each app launch leaked the
+ * whole executable (winmine.exe is 117 KB; ~30 launches exhausted the 3.8 MB
+ * kernel heap and the next launch failed silently). */
 int fs_open(const char *path, u8 **data, u32 *size)
 {
     const char *p = path;
@@ -180,6 +187,11 @@ int fs_open(const char *path, u8 **data, u32 *size)
     for (const char *q = p; *q; q++) if (*q == '/') last = q + 1;
     struct fs_file *f = fs_find(last);
     if (!f) return 0;
+    if (f->cache && f->cache_size == f->size) {
+        *data = f->cache;
+        if (size) *size = f->size;
+        return 1;
+    }
     u8 *buf = (u8*)heap_alloc(f->size + 16);
     if (!buf) return 0;
     u32 got = 0;
@@ -193,8 +205,9 @@ int fs_open(const char *path, u8 **data, u32 *size)
         got += chunk;
         c = fat_next(c);
     }
+    if (got > 0) { f->cache = buf; f->cache_size = got; }
     *data = buf;
-    *size = got;
+    if (size) *size = got;
     return got == f->size ? 1 : (got > 0);
 }
 

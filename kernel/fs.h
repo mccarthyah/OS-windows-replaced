@@ -12,10 +12,12 @@ struct fs_file {
     u32 first_cluster;
     u8  attr;
     u8  used;
+    u8 *cache;              /* parsed contents (ramdisk is read-only) */
+    u32 cache_size;
 };
 
 void fs_init(void);
-int fs_open(const char *path, u8 **data, u32 *size);      /* malloc'd copy */
+int fs_open(const char *path, u8 **data, u32 *size);      /* cached copy */
 int fs_read(const char *path, void *buf, u32 maxlen, u32 *outlen);
 int fs_exists(const char *path);
 int fs_list(char *out, int maxlen, const char *dir);

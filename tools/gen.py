@@ -9,7 +9,7 @@
 """
 import os, json, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from winapi_spec import APIS, CDECL
+from winapi_spec import APIS, CDECL, DATA
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -37,6 +37,11 @@ def gen_exports():
            "typedef u32 (WINAPI *winapi_proc)(void);",
            "struct winapi_export { const char *dll; const char *name; winapi_proc fn; };"]
     for (dll, name, ret, sig, params) in APIS:
+        if name in DATA:
+            # A data import: the IAT slot must hold the address of the
+            # variable itself, so the app can read the pointer stored there.
+            out.append("extern char *win32_data_%s;" % name)
+            continue
         args = ", ".join("u32" for _ in params)
         # cdecl APIs must really be cdecl, otherwise the compiler decorates
         # the name (@N suffix) and the call through winapi_exports mismatches.
@@ -44,11 +49,16 @@ def gen_exports():
         out.append("extern u32 %s win32_%s(%s);" % (cc, name, args))
     out.append("const struct winapi_export winapi_exports[] = {")
     for (dll, name, ret, sig, params) in APIS:
+        if name in DATA:
+            out.append('    { "%s.dll", "%s", (winapi_proc)&win32_data_%s },' % (dll, name, name))
+            continue
         out.append('    { "%s.dll", "%s", (winapi_proc)win32_%s },' % (dll, name, name))
     out.append("    { 0, 0, 0 }")
     out.append("};")
     out.append("const int winapi_export_count = %d;" % len(APIS))
     def _n(a):
+        if a[1] in DATA:
+            return 0
         return len(a[4]) | (0x80 if a[1] in CDECL else 0)
     out.append("static const unsigned char winapi_nargs_tbl[] = { " + ", ".join(str(_n(a)) for a in APIS) + " };")
     out.append("u32 winapi_nargs_export(int i) { return (i >= 0 && i < winapi_export_count) ? winapi_nargs_tbl[i] : 0; }")
@@ -58,6 +68,8 @@ def gen_thunks():
     out = ["/* AUTO-GENERATED from tools/winapi_spec.py - do not edit */",
            ".code32", ".section .text"]
     for (dll, name, ret, sig, params) in APIS:
+        if name in DATA:
+            continue
         out.append(".globl %s" % name)
         out.append(".type %s,@function" % name)
         out.append("%s:" % name)
@@ -116,6 +128,8 @@ def gen_proto():
            "#define SW_SHOW 5", "#define PS_SOLID 0", "#define TRANSPARENT 1", "#define OPAQUE 2",
            "#define IDOK 1", "#define IDCANCEL 2", "#define DT_LEFT 0", "#define DT_CENTER 1", "#define DT_RIGHT 2"]
     for (dll, name, ret, sig, params) in APIS:
+        if name in DATA:
+            continue
         out.append("%s WINAPI %s%s;" % (ret, name, sig))
     out.append("#endif")
     open(os.path.join(ROOT, "apps/include/win32_proto.h"), "w").write("\n".join(out) + "\n")

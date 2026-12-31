@@ -216,7 +216,6 @@ void WINAPI _adjust_fdiv(void);
 void WINAPI __setusermatherr(void *f);
 void WINAPI _initterm(void **a, void **b);
 void WINAPI __getmainargs(void *argc, void *argv, void *env, int glob, void *start);
-void* WINAPI _acmdln(void);
 int WINAPI _except_handler3(void);
 int WINAPI _XcptFilter(u32 code, void *info);
 void WINAPI exit(int code);

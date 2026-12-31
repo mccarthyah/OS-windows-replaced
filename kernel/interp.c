@@ -251,7 +251,12 @@ static int vm_call_nested(u32 proc, u32 hwnd, u32 msg, u32 wp, u32 lp, u32 *out)
         }
         if (eip == 0 || eip == 0xFFFFFFFF) { g_vm.running = 0; break; }
         step_instruction(&g_vm);
-        if (++steps >= 2000000) break;
+        if (++steps >= 2000000) {
+            /* A window procedure that never returns must not hang the GUI:
+             * give up and leave the window half painted. */
+            serial_printf("[wndproc] step cap hit: proc=%x msg=%x eip=%x\n", proc, msg, g_vm.eip);
+            break;
+        }
     }
     u32 ret = g_vm.reg[R_EAX];
     int was_blocked = g_vm.blocked;
@@ -312,6 +317,8 @@ void pe_run_slice(void)
         vm_current = 0;
         extern void gui_repaint_all(void);
         gui_repaint_all();
+        extern void gdi_release_app_objects(void);
+        gdi_release_app_objects();
     }
 }
 
@@ -485,6 +492,8 @@ int pe_run_file(const char *name)
         app_running = 0; vm_current = 0;
         extern void gui_close_all_app_windows(void);
         gui_close_all_app_windows();
+        extern void gdi_release_app_objects(void);
+        gdi_release_app_objects();
     }
     u8 *img; u32 sz;
     if (!pe_load(path, &img, &sz)) {
@@ -507,8 +516,13 @@ int pe_run_file(const char *name)
         *(u32*)(teb_page + 0x24) = 1;             /* TID */
         g_fs_base = (u32)teb_page;
     }
-    u8 *stack = (u8*)heap_alloc(0x20000);
+    /* One stack for the running app, reused across launches: the kernel heap
+     * is a bump allocator that never frees, so allocating 128 KB per launch
+     * would run it dry after ~30 icon clicks. */
+    static u8 *stack = 0;
+    if (!stack) stack = (u8*)heap_alloc(0x20000);
     if (!stack) return 0;
+    memset(stack, 0, 0x20000);
     g_vm.reg[R_ESP] = (u32)(stack + 0x20000 - 16);
     g_vm.running = 1;
     g_vm.eip = g_app_base + g_entry_rva;

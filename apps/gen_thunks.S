@@ -1027,12 +1027,6 @@ __getmainargs:
     jmp *__imp___getmainargs
 .globl __thunk___getmainargs
 __thunk___getmainargs:
-.globl _acmdln
-.type _acmdln,@function
-_acmdln:
-    jmp *__imp__acmdln
-.globl __thunk__acmdln
-__thunk__acmdln:
 .globl _except_handler3
 .type _except_handler3,@function
 _except_handler3:
