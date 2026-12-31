@@ -90,6 +90,62 @@ Click the desktop icons or use the **Start** menu to launch Notepad and
 Minesweeper. In Notepad click the edit area to type; in Minesweeper click to
 reveal a cell, right click to place a flag.
 
+### Proxmox VE
+
+The OS is a plain legacy-BIOS boot: it wants a 1.44 MB floppy (INT 13h
+extensions, so SeaBIOS is fine) *or* the El Torito ISO, and it asks the VBE
+BIOS for a 32bpp linear-framebuffer mode.  What it does **not** need: UEFI,
+OVMF, virtio drivers, a disk controller, ACPI or networking — so keep the VM
+tiny and boring.
+
+Recommended VM settings (create it from the GUI or CLI):
+
+| Setting | Value | Why |
+|---|---|---|
+| BIOS | **SeaBIOS** (default) | legacy INT 10h/13h + VBE |
+| Machine | **i440fx** (default) | no UEFI/Q35 needed |
+| CPU | 1 socket, 1 core, `kvm64`/`host` | the interpreter is single-threaded |
+| RAM | **64 MB** | ramdisk lands at 8 MB, apps at 16 MB+ |
+| Display | `std` (stdvga) or `cirrus` | both implement the VBE mode list the loader probes (1024x768/800x600/640x480x32bpp); prefer `std` |
+| Disk | **none** | it boots from the floppy/ISO and keeps the filesystem in RAM |
+| Network | **none** | a NIC only adds SeaBIOS PXE timeouts |
+| Boot order | `a;d` (floppy, then CD) | matches the two image types |
+
+Then attach one of the two images.
+
+**Option A — the ISO (easiest, no `args:` needed).** Upload `build/os.iso`
+to a storage that accepts ISOs (e.g. `local` -> *ISO Images* in the GUI), set
+it as the VM's CD-ROM drive and boot from it:
+
+```sh
+qm set 100 --ide2 local:iso/os.iso,media=cdrom
+qm set 100 --boot order=ide2
+qm start 100
+```
+
+The ISO is an El Torito 1.44 MB floppy-emulation image, so the BIOS presents
+it as drive A: automatically; no floppy device is required.
+
+**Option B — the raw floppy image (`os.img`).** Proxmox has no floppy device
+in its GUI/`qm` schema, so pass QEMU arguments through the VM's `args:` line.
+Copy `os.img` somewhere the VM can read, e.g.
+`/var/lib/vz/template/iso/os.img`, then:
+
+```sh
+qm set 100 --args "-drive file=/var/lib/vz/template/iso/os.img,if=floppy,format=raw,index=0"
+qm set 100 --boot order=a
+```
+
+(Equivalently, edit `/etc/pve/qemu-server/100.conf` and add
+`args: -drive file=/var/lib/vz/template/iso/os.img,if=floppy,format=raw,index=0`.
+Newer QEMU also accepts the `-blockdev ... -device floppy,drive=...` form.)
+
+Open the VM's noVNC console: you should see the two bootloader lines
+(`Stage2: VBE framebuffer OK`), then the blue desktop with the Notepad /
+Minesweeper / WinMine icons and the taskbar clock.  Because there is no disk,
+every boot re-reads the same read-only image — nothing is persisted, which is
+exactly what you want for a demo.
+
 ## Architecture
 
 ```
