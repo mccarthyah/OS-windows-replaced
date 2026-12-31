@@ -333,7 +333,10 @@ def main():
     struct.pack_into('<HH', opt, 68, subsystem, 0)
     struct.pack_into('<IIII', opt, 72, 0x100000, 0x1000, 0x100000, 0x1000)
     struct.pack_into('<II', opt, 88, 0, 16)
-    struct.pack_into('<II', opt, 96, imp_rva, len(imp_data))
+    # Data directory 1 = import table.  (Directory 0 is the export table;
+    # some early builds of this generator put the imports there by mistake,
+    # which works only because the loader had the same bug.)
+    struct.pack_into('<II', opt, 96 + 1 * 8, imp_rva, len(imp_data))
     struct.pack_into('<II', opt, 96 + 5 * 8, reloc_rva, len(rel_data))
     # IAT directory (12): first IAT slot rva, size
     if iat_syms:

@@ -9,26 +9,48 @@
 """
 import os, json, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from winapi_spec import APIS
+from winapi_spec import APIS, CDECL
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# The PE import directory built by tools/elf2pe.py has one contiguous IAT run
+# per DLL, so the API list *must* be grouped by DLL (entries of the same DLL
+# adjacent, in their original relative order).  Appended APIs used to break
+# that and every interleaved DLL then resolved its imports against the wrong
+# INT array (calls landed on unrelated functions with shifted arguments).
+def _grouped(apis):
+    order, groups = [], {}
+    for a in apis:
+        if a[0] not in groups:
+            groups[a[0]] = []
+            order.append(a[0])
+        groups[a[0]].append(a)
+    return [a for d in order for a in groups[d]]
+
+APIS = _grouped(APIS)
 
 def gen_exports():
     out = ["/* AUTO-GENERATED from tools/winapi_spec.py - do not edit */",
            '#include "types.h"',
            '#define WINAPI __attribute__((stdcall))',
+           '#define CDECL __attribute__((cdecl))',
            "typedef u32 (WINAPI *winapi_proc)(void);",
            "struct winapi_export { const char *dll; const char *name; winapi_proc fn; };"]
     for (dll, name, ret, sig, params) in APIS:
         args = ", ".join("u32" for _ in params)
-        out.append("extern u32 WINAPI win32_%s(%s);" % (name, args))
+        # cdecl APIs must really be cdecl, otherwise the compiler decorates
+        # the name (@N suffix) and the call through winapi_exports mismatches.
+        cc = "CDECL" if name in CDECL else "WINAPI"
+        out.append("extern u32 %s win32_%s(%s);" % (cc, name, args))
     out.append("const struct winapi_export winapi_exports[] = {")
     for (dll, name, ret, sig, params) in APIS:
         out.append('    { "%s.dll", "%s", (winapi_proc)win32_%s },' % (dll, name, name))
     out.append("    { 0, 0, 0 }")
     out.append("};")
     out.append("const int winapi_export_count = %d;" % len(APIS))
-    out.append("static const unsigned char winapi_nargs_tbl[] = { " + ", ".join(str(len(a[4])) for a in APIS) + " };")
+    def _n(a):
+        return len(a[4]) | (0x80 if a[1] in CDECL else 0)
+    out.append("static const unsigned char winapi_nargs_tbl[] = { " + ", ".join(str(_n(a)) for a in APIS) + " };")
     out.append("u32 winapi_nargs_export(int i) { return (i >= 0 && i < winapi_export_count) ? winapi_nargs_tbl[i] : 0; }")
     open(os.path.join(ROOT, "kernel/winapi_exports.c"), "w").write("\n".join(out) + "\n")
 

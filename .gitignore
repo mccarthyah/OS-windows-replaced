@@ -7,3 +7,8 @@ build/
 *.ppm
 *.pyc
 __pycache__/
+
+# Third-party binaries that are not needed to build the OS
+# (winmine.exe is the real XP binary the build does ship)
+google_drive/Notepad.exe
+google_drive/minesweeper-x.zip

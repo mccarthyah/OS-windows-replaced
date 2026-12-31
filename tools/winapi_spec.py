@@ -128,6 +128,87 @@ APIS = [
     ("gdi32", "GetTextExtentPoint32A","int",     "(void *hdc, const char *s, int len, void *size)", ["u32", "u32", "u32", "u32"]),
     ("gdi32", "PatBlt",               "int",     "(void *hdc, int x, int y, int w, int h, u32 rop)", ["u32", "u32", "u32", "u32", "u32", "u32"]),
     ("gdi32", "SetViewportOrgEx",     "int",     "(void *hdc, int x, int y, void *old)", ["u32", "u32", "u32", "u32"]),
+    # ---- Unicode text, resources and the Windows 2000/XP desktop surface ----
+    ("gdi32", "CreateCompatibleBitmap","void*",  "(void *hdc, int w, int h)", ["u32", "u32", "u32"]),
+    ("gdi32", "SetDIBitsToDevice",    "int",     "(void *hdc, int x, int y, u32 w, u32 h, u32 sx, u32 sy, u32 start, u32 lines, const void *bits, const void *info, u32 use)", ["u32"]*12),
+    ("gdi32", "SetROP2",              "int",     "(void *hdc, int mode)", ["u32", "u32"]),
+    ("gdi32", "GetDeviceCaps",        "int",     "(void *hdc, int idx)", ["u32", "u32"]),
+    ("gdi32", "GetLayout",            "u32",     "(void *hdc)", ["u32"]),
+    ("gdi32", "SetLayout",            "u32",     "(void *hdc, u32 layout)", ["u32", "u32"]),
+]
+
+# APIs exported for third-party PE binaries (Windows XP era) rather than for
+# our own apps.  No arguments are pushed by the interpreter for these beyond
+# the count given here; variadic/cdecl functions carry the count of *fixed*
+# arguments and the caller cleans the stack.
+APIS += [
+    ("user32", "RegisterClassW",      "u16",     "(const void *wc)", ["u32"]),
+    ("user32", "CreateWindowExW",     "void*",   "(u32 ex, const void *cls, const void *title, u32 style, int x, int y, int w, int h, void *parent, void *menu, void *inst, void *param)", ["u32"]*12),
+    ("user32", "DefWindowProcW",      "u32",     "(void *hwnd, u32 msg, u32 w, s32 l)", ["u32"]*4),
+    ("user32", "MessageBoxW",         "int",     "(void *hwnd, const void *text, const void *cap, u32 type)", ["u32"]*4),
+    ("user32", "LoadIconW",           "void*",   "(void *inst, const void *name)", ["u32", "u32"]),
+    ("user32", "LoadCursorW",         "void*",   "(void *inst, const void *name)", ["u32", "u32"]),
+    ("user32", "LoadMenuW",           "void*",   "(void *inst, const void *name)", ["u32", "u32"]),
+    ("user32", "LoadAcceleratorsW",   "void*",   "(void *inst, const void *name)", ["u32", "u32"]),
+    ("user32", "LoadStringW",         "int",     "(void *inst, u32 id, void *buf, int max)", ["u32"]*4),
+    ("user32", "GetMessageW",         "int",     "(void *msg, void *hwnd, u32 min, u32 max)", ["u32"]*4),
+    ("user32", "PeekMessageW",        "int",     "(void *msg, void *hwnd, u32 min, u32 max, u32 remove)", ["u32"]*5),
+    ("user32", "DispatchMessageW",    "u32",     "(const void *msg)", ["u32"]),
+    ("user32", "TranslateAcceleratorW","int",    "(void *hwnd, void *accel, const void *msg)", ["u32"]*3),
+    ("user32", "SetDlgItemTextW",     "int",     "(void *dlg, int id, const void *text)", ["u32"]*3),
+    ("user32", "GetDlgItemTextW",     "u32",     "(void *dlg, int id, void *buf, int max)", ["u32"]*4),
+    ("user32", "SetDlgItemInt",       "int",     "(void *dlg, int id, u32 val, int sign)", ["u32"]*4),
+    ("user32", "GetDlgItemInt",       "u32",     "(void *dlg, int id, void *ok, int sign)", ["u32"]*4),
+    ("user32", "GetDlgItem",          "void*",   "(void *dlg, int id)", ["u32", "u32"]),
+    ("user32", "DialogBoxParamW",     "int",     "(void *inst, const void *tmpl, void *parent, void *proc, u32 param)", ["u32"]*5),
+    ("user32", "EndDialog",           "int",     "(void *dlg, int result)", ["u32", "u32"]),
+    ("user32", "GetMenuItemRect",     "int",     "(void *hwnd, void *menu, u32 item, void *rect)", ["u32"]*4),
+    ("user32", "MapWindowPoints",     "int",     "(void *from, void *to, void *pts, u32 n)", ["u32"]*4),
+    ("user32", "PtInRect",            "int",     "(const void *rect, u32 x, u32 y)", ["u32", "u32", "u32"]),
+    ("user32", "SetRect",             "int",     "(void *rect, int l, int t, int r, int b)", ["u32"]*5),
+    ("user32", "ShellAboutW",         "int",     "(void *hwnd, const void *app, const void *other, void *icon)", ["u32"]*4),
+    ("user32", "WinHelpW",            "int",     "(void *hwnd, const void *file, u32 cmd, u32 param)", ["u32"]*4),
+    ("advapi32", "RegOpenKeyExA",     "u32",     "(u32 hkey, const char *sub, u32 opt, u32 sam, void *out)", ["u32"]*5),
+    ("advapi32", "RegQueryValueExA",  "u32",     "(u32 hkey, const char *name, void *res, void *type, void *data, void *cb)", ["u32"]*6),
+    ("advapi32", "RegQueryValueExW",  "u32",     "(u32 hkey, const void *name, void *res, void *type, void *data, void *cb)", ["u32"]*6),
+    ("advapi32", "RegSetValueExW",    "u32",     "(u32 hkey, const void *name, u32 res, u32 type, const void *data, u32 cb)", ["u32"]*6),
+    ("advapi32", "RegCreateKeyExW",   "u32",     "(u32 hkey, const void *sub, u32 res, void *cls, u32 opt, u32 sam, void *sec, void *out, void *disp)", ["u32"]*9),
+    ("advapi32", "RegCloseKey",       "u32",     "(u32 hkey)", ["u32"]),
+    ("kernel32", "FindResourceW",     "void*",   "(void *inst, const void *name, const void *type)", ["u32"]*3),
+    ("kernel32", "LoadResource",      "void*",   "(void *inst, void *res)", ["u32", "u32"]),
+    ("kernel32", "LockResource",      "void*",   "(void *res)", ["u32"]),
+    ("kernel32", "lstrlenW",          "int",     "(const void *s)", ["u32"]),
+    ("kernel32", "lstrcpyW",          "void*",   "(void *d, const void *s)", ["u32", "u32"]),
+    ("kernel32", "GetModuleFileNameA","u32",     "(void *inst, char *buf, u32 n)", ["u32"]*3),
+    ("kernel32", "GetStartupInfoA",   "void",    "(void *si)", ["u32"]),
+    ("kernel32", "GetPrivateProfileIntW","int",  "(const void *app, const void *key, int def, const void *file)", ["u32"]*4),
+    ("kernel32", "GetPrivateProfileStringW","u32","(const void *app, const void *key, const void *def, void *buf, u32 n, const void *file)", ["u32"]*6),
+    ("kernel32", "OutputDebugStringA","void",    "(const char *s)", ["u32"]),
+    ("user32", "SetMenu",             "int",     "(void *hwnd, void *menu)", ["u32", "u32"]),
+    ("user32", "CheckMenuItem",       "u32",     "(void *menu, u32 id, u32 check)", ["u32"]*3),
+    ("user32", "PostMessageW",        "int",     "(void *hwnd, u32 msg, u32 w, s32 l)", ["u32"]*4),
+    ("user32", "SendMessageW",        "u32",     "(void *hwnd, u32 msg, u32 w, s32 l)", ["u32"]*4),
+    # cdecl / variadic CRT & printf-family entry points (caller cleans stack)
+    ("user32", "wsprintfW",           "int",     "(void *buf, const void *fmt, ...)", ["u32", "u32"]),
+    ("msvcrt", "_controlfp",          "u32",     "(u32 new, u32 mask)", ["u32", "u32"]),
+    ("msvcrt", "__set_app_type",      "void",    "(int t)", ["u32"]),
+    ("msvcrt", "__p__fmode",          "void*",   "(void)", []),
+    ("msvcrt", "__p__commode",        "void*",   "(void)", []),
+    ("msvcrt", "_adjust_fdiv",        "void",    "(void)", []),
+    ("msvcrt", "__setusermatherr",    "void",    "(void *f)", ["u32"]),
+    ("msvcrt", "_initterm",           "void",    "(void **a, void **b)", ["u32", "u32"]),
+    ("msvcrt", "__getmainargs",       "void",    "(void *argc, void *argv, void *env, int glob, void *start)", ["u32"]*5),
+    ("msvcrt", "_acmdln",             "void*",   "(void)", []),
+    ("msvcrt", "_except_handler3",    "int",     "(void)", []),
+    ("msvcrt", "_XcptFilter",         "int",     "(u32 code, void *info)", ["u32", "u32"]),
+    ("msvcrt", "exit",                "void",    "(int code)", ["u32"]),
+    ("msvcrt", "_exit",               "void",    "(int code)", ["u32"]),
+    ("msvcrt", "_cexit",              "void",    "(void)", []),
+    ("msvcrt", "_c_exit",             "void",    "(void)", []),
+    ("msvcrt", "srand",               "void",    "(u32 seed)", ["u32"]),
+    ("msvcrt", "rand",                "int",     "(void)", []),
+    ("comctl32", "InitCommonControlsEx","int",   "(const void *icc)", ["u32"]),
+    ("winmm", "PlaySoundW",           "int",     "(const void *snd, void *hmod, u32 flags)", ["u32"]*3),
 ]
 
 def snake(name):
@@ -260,3 +341,9 @@ if __name__ == "__main__":
     print(len(APIS), "APIs")
     for i, a in enumerate(APIS):
         print(i, a[0], a[1])
+
+# cdecl APIs (caller pops the arguments).  The high bit of the generated
+# nargs table marks them so the interpreter leaves ESP alone; variadic ones
+# (wsprintfW) also read their extra arguments from the live app stack.
+# All of msvcrt is cdecl (only the Windows DLLs are stdcall), plus wsprintfW.
+CDECL = {a[1] for a in APIS if a[0] == "msvcrt"} | {"wsprintfW", "wsprintfA"}

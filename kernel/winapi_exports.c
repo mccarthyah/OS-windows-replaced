@@ -1,6 +1,7 @@
 /* AUTO-GENERATED from tools/winapi_spec.py - do not edit */
 #include "types.h"
 #define WINAPI __attribute__((stdcall))
+#define CDECL __attribute__((cdecl))
 typedef u32 (WINAPI *winapi_proc)(void);
 struct winapi_export { const char *dll; const char *name; winapi_proc fn; };
 extern u32 WINAPI win32_ExitProcess(u32);
@@ -40,6 +41,16 @@ extern u32 WINAPI win32_VirtualAlloc(u32, u32, u32, u32);
 extern u32 WINAPI win32_VirtualFree(u32, u32, u32);
 extern u32 WINAPI win32_DeleteFileA(u32);
 extern u32 WINAPI win32_GetSystemTimeAsFileTime(u32);
+extern u32 WINAPI win32_FindResourceW(u32, u32, u32);
+extern u32 WINAPI win32_LoadResource(u32, u32);
+extern u32 WINAPI win32_LockResource(u32);
+extern u32 WINAPI win32_lstrlenW(u32);
+extern u32 WINAPI win32_lstrcpyW(u32, u32);
+extern u32 WINAPI win32_GetModuleFileNameA(u32, u32, u32);
+extern u32 WINAPI win32_GetStartupInfoA(u32);
+extern u32 WINAPI win32_GetPrivateProfileIntW(u32, u32, u32, u32);
+extern u32 WINAPI win32_GetPrivateProfileStringW(u32, u32, u32, u32, u32, u32);
+extern u32 WINAPI win32_OutputDebugStringA(u32);
 extern u32 WINAPI win32_MessageBoxA(u32, u32, u32, u32);
 extern u32 WINAPI win32_RegisterClassA(u32);
 extern u32 WINAPI win32_RegisterClassExA(u32);
@@ -91,6 +102,37 @@ extern u32 WINAPI win32_DrawTextA(u32, u32, u32, u32, u32);
 extern u32 WINAPI win32_GetDesktopWindow();
 extern u32 WINAPI win32_EnableWindow(u32, u32);
 extern u32 WINAPI win32_SetLayeredWindowAttributes(u32, u32, u32, u32);
+extern u32 WINAPI win32_RegisterClassW(u32);
+extern u32 WINAPI win32_CreateWindowExW(u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32);
+extern u32 WINAPI win32_DefWindowProcW(u32, u32, u32, u32);
+extern u32 WINAPI win32_MessageBoxW(u32, u32, u32, u32);
+extern u32 WINAPI win32_LoadIconW(u32, u32);
+extern u32 WINAPI win32_LoadCursorW(u32, u32);
+extern u32 WINAPI win32_LoadMenuW(u32, u32);
+extern u32 WINAPI win32_LoadAcceleratorsW(u32, u32);
+extern u32 WINAPI win32_LoadStringW(u32, u32, u32, u32);
+extern u32 WINAPI win32_GetMessageW(u32, u32, u32, u32);
+extern u32 WINAPI win32_PeekMessageW(u32, u32, u32, u32, u32);
+extern u32 WINAPI win32_DispatchMessageW(u32);
+extern u32 WINAPI win32_TranslateAcceleratorW(u32, u32, u32);
+extern u32 WINAPI win32_SetDlgItemTextW(u32, u32, u32);
+extern u32 WINAPI win32_GetDlgItemTextW(u32, u32, u32, u32);
+extern u32 WINAPI win32_SetDlgItemInt(u32, u32, u32, u32);
+extern u32 WINAPI win32_GetDlgItemInt(u32, u32, u32, u32);
+extern u32 WINAPI win32_GetDlgItem(u32, u32);
+extern u32 WINAPI win32_DialogBoxParamW(u32, u32, u32, u32, u32);
+extern u32 WINAPI win32_EndDialog(u32, u32);
+extern u32 WINAPI win32_GetMenuItemRect(u32, u32, u32, u32);
+extern u32 WINAPI win32_MapWindowPoints(u32, u32, u32, u32);
+extern u32 WINAPI win32_PtInRect(u32, u32, u32);
+extern u32 WINAPI win32_SetRect(u32, u32, u32, u32, u32);
+extern u32 WINAPI win32_ShellAboutW(u32, u32, u32, u32);
+extern u32 WINAPI win32_WinHelpW(u32, u32, u32, u32);
+extern u32 WINAPI win32_SetMenu(u32, u32);
+extern u32 WINAPI win32_CheckMenuItem(u32, u32, u32);
+extern u32 WINAPI win32_PostMessageW(u32, u32, u32, u32);
+extern u32 WINAPI win32_SendMessageW(u32, u32, u32, u32);
+extern u32 CDECL win32_wsprintfW(u32, u32);
 extern u32 WINAPI win32_Rectangle(u32, u32, u32, u32, u32);
 extern u32 WINAPI win32_Ellipse(u32, u32, u32, u32, u32);
 extern u32 WINAPI win32_MoveToEx(u32, u32, u32, u32);
@@ -113,6 +155,37 @@ extern u32 WINAPI win32_CreateBitmap(u32, u32, u32, u32, u32);
 extern u32 WINAPI win32_GetTextExtentPoint32A(u32, u32, u32, u32);
 extern u32 WINAPI win32_PatBlt(u32, u32, u32, u32, u32, u32);
 extern u32 WINAPI win32_SetViewportOrgEx(u32, u32, u32, u32);
+extern u32 WINAPI win32_CreateCompatibleBitmap(u32, u32, u32);
+extern u32 WINAPI win32_SetDIBitsToDevice(u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32);
+extern u32 WINAPI win32_SetROP2(u32, u32);
+extern u32 WINAPI win32_GetDeviceCaps(u32, u32);
+extern u32 WINAPI win32_GetLayout(u32);
+extern u32 WINAPI win32_SetLayout(u32, u32);
+extern u32 WINAPI win32_RegOpenKeyExA(u32, u32, u32, u32, u32);
+extern u32 WINAPI win32_RegQueryValueExA(u32, u32, u32, u32, u32, u32);
+extern u32 WINAPI win32_RegQueryValueExW(u32, u32, u32, u32, u32, u32);
+extern u32 WINAPI win32_RegSetValueExW(u32, u32, u32, u32, u32, u32);
+extern u32 WINAPI win32_RegCreateKeyExW(u32, u32, u32, u32, u32, u32, u32, u32, u32);
+extern u32 WINAPI win32_RegCloseKey(u32);
+extern u32 CDECL win32__controlfp(u32, u32);
+extern u32 CDECL win32___set_app_type(u32);
+extern u32 CDECL win32___p__fmode();
+extern u32 CDECL win32___p__commode();
+extern u32 CDECL win32__adjust_fdiv();
+extern u32 CDECL win32___setusermatherr(u32);
+extern u32 CDECL win32__initterm(u32, u32);
+extern u32 CDECL win32___getmainargs(u32, u32, u32, u32, u32);
+extern u32 CDECL win32__acmdln();
+extern u32 CDECL win32__except_handler3();
+extern u32 CDECL win32__XcptFilter(u32, u32);
+extern u32 CDECL win32_exit(u32);
+extern u32 CDECL win32__exit(u32);
+extern u32 CDECL win32__cexit();
+extern u32 CDECL win32__c_exit();
+extern u32 CDECL win32_srand(u32);
+extern u32 CDECL win32_rand();
+extern u32 WINAPI win32_InitCommonControlsEx(u32);
+extern u32 WINAPI win32_PlaySoundW(u32, u32, u32);
 const struct winapi_export winapi_exports[] = {
     { "kernel32.dll", "ExitProcess", (winapi_proc)win32_ExitProcess },
     { "kernel32.dll", "GetTickCount", (winapi_proc)win32_GetTickCount },
@@ -151,6 +224,16 @@ const struct winapi_export winapi_exports[] = {
     { "kernel32.dll", "VirtualFree", (winapi_proc)win32_VirtualFree },
     { "kernel32.dll", "DeleteFileA", (winapi_proc)win32_DeleteFileA },
     { "kernel32.dll", "GetSystemTimeAsFileTime", (winapi_proc)win32_GetSystemTimeAsFileTime },
+    { "kernel32.dll", "FindResourceW", (winapi_proc)win32_FindResourceW },
+    { "kernel32.dll", "LoadResource", (winapi_proc)win32_LoadResource },
+    { "kernel32.dll", "LockResource", (winapi_proc)win32_LockResource },
+    { "kernel32.dll", "lstrlenW", (winapi_proc)win32_lstrlenW },
+    { "kernel32.dll", "lstrcpyW", (winapi_proc)win32_lstrcpyW },
+    { "kernel32.dll", "GetModuleFileNameA", (winapi_proc)win32_GetModuleFileNameA },
+    { "kernel32.dll", "GetStartupInfoA", (winapi_proc)win32_GetStartupInfoA },
+    { "kernel32.dll", "GetPrivateProfileIntW", (winapi_proc)win32_GetPrivateProfileIntW },
+    { "kernel32.dll", "GetPrivateProfileStringW", (winapi_proc)win32_GetPrivateProfileStringW },
+    { "kernel32.dll", "OutputDebugStringA", (winapi_proc)win32_OutputDebugStringA },
     { "user32.dll", "MessageBoxA", (winapi_proc)win32_MessageBoxA },
     { "user32.dll", "RegisterClassA", (winapi_proc)win32_RegisterClassA },
     { "user32.dll", "RegisterClassExA", (winapi_proc)win32_RegisterClassExA },
@@ -202,6 +285,37 @@ const struct winapi_export winapi_exports[] = {
     { "user32.dll", "GetDesktopWindow", (winapi_proc)win32_GetDesktopWindow },
     { "user32.dll", "EnableWindow", (winapi_proc)win32_EnableWindow },
     { "user32.dll", "SetLayeredWindowAttributes", (winapi_proc)win32_SetLayeredWindowAttributes },
+    { "user32.dll", "RegisterClassW", (winapi_proc)win32_RegisterClassW },
+    { "user32.dll", "CreateWindowExW", (winapi_proc)win32_CreateWindowExW },
+    { "user32.dll", "DefWindowProcW", (winapi_proc)win32_DefWindowProcW },
+    { "user32.dll", "MessageBoxW", (winapi_proc)win32_MessageBoxW },
+    { "user32.dll", "LoadIconW", (winapi_proc)win32_LoadIconW },
+    { "user32.dll", "LoadCursorW", (winapi_proc)win32_LoadCursorW },
+    { "user32.dll", "LoadMenuW", (winapi_proc)win32_LoadMenuW },
+    { "user32.dll", "LoadAcceleratorsW", (winapi_proc)win32_LoadAcceleratorsW },
+    { "user32.dll", "LoadStringW", (winapi_proc)win32_LoadStringW },
+    { "user32.dll", "GetMessageW", (winapi_proc)win32_GetMessageW },
+    { "user32.dll", "PeekMessageW", (winapi_proc)win32_PeekMessageW },
+    { "user32.dll", "DispatchMessageW", (winapi_proc)win32_DispatchMessageW },
+    { "user32.dll", "TranslateAcceleratorW", (winapi_proc)win32_TranslateAcceleratorW },
+    { "user32.dll", "SetDlgItemTextW", (winapi_proc)win32_SetDlgItemTextW },
+    { "user32.dll", "GetDlgItemTextW", (winapi_proc)win32_GetDlgItemTextW },
+    { "user32.dll", "SetDlgItemInt", (winapi_proc)win32_SetDlgItemInt },
+    { "user32.dll", "GetDlgItemInt", (winapi_proc)win32_GetDlgItemInt },
+    { "user32.dll", "GetDlgItem", (winapi_proc)win32_GetDlgItem },
+    { "user32.dll", "DialogBoxParamW", (winapi_proc)win32_DialogBoxParamW },
+    { "user32.dll", "EndDialog", (winapi_proc)win32_EndDialog },
+    { "user32.dll", "GetMenuItemRect", (winapi_proc)win32_GetMenuItemRect },
+    { "user32.dll", "MapWindowPoints", (winapi_proc)win32_MapWindowPoints },
+    { "user32.dll", "PtInRect", (winapi_proc)win32_PtInRect },
+    { "user32.dll", "SetRect", (winapi_proc)win32_SetRect },
+    { "user32.dll", "ShellAboutW", (winapi_proc)win32_ShellAboutW },
+    { "user32.dll", "WinHelpW", (winapi_proc)win32_WinHelpW },
+    { "user32.dll", "SetMenu", (winapi_proc)win32_SetMenu },
+    { "user32.dll", "CheckMenuItem", (winapi_proc)win32_CheckMenuItem },
+    { "user32.dll", "PostMessageW", (winapi_proc)win32_PostMessageW },
+    { "user32.dll", "SendMessageW", (winapi_proc)win32_SendMessageW },
+    { "user32.dll", "wsprintfW", (winapi_proc)win32_wsprintfW },
     { "gdi32.dll", "Rectangle", (winapi_proc)win32_Rectangle },
     { "gdi32.dll", "Ellipse", (winapi_proc)win32_Ellipse },
     { "gdi32.dll", "MoveToEx", (winapi_proc)win32_MoveToEx },
@@ -224,8 +338,39 @@ const struct winapi_export winapi_exports[] = {
     { "gdi32.dll", "GetTextExtentPoint32A", (winapi_proc)win32_GetTextExtentPoint32A },
     { "gdi32.dll", "PatBlt", (winapi_proc)win32_PatBlt },
     { "gdi32.dll", "SetViewportOrgEx", (winapi_proc)win32_SetViewportOrgEx },
+    { "gdi32.dll", "CreateCompatibleBitmap", (winapi_proc)win32_CreateCompatibleBitmap },
+    { "gdi32.dll", "SetDIBitsToDevice", (winapi_proc)win32_SetDIBitsToDevice },
+    { "gdi32.dll", "SetROP2", (winapi_proc)win32_SetROP2 },
+    { "gdi32.dll", "GetDeviceCaps", (winapi_proc)win32_GetDeviceCaps },
+    { "gdi32.dll", "GetLayout", (winapi_proc)win32_GetLayout },
+    { "gdi32.dll", "SetLayout", (winapi_proc)win32_SetLayout },
+    { "advapi32.dll", "RegOpenKeyExA", (winapi_proc)win32_RegOpenKeyExA },
+    { "advapi32.dll", "RegQueryValueExA", (winapi_proc)win32_RegQueryValueExA },
+    { "advapi32.dll", "RegQueryValueExW", (winapi_proc)win32_RegQueryValueExW },
+    { "advapi32.dll", "RegSetValueExW", (winapi_proc)win32_RegSetValueExW },
+    { "advapi32.dll", "RegCreateKeyExW", (winapi_proc)win32_RegCreateKeyExW },
+    { "advapi32.dll", "RegCloseKey", (winapi_proc)win32_RegCloseKey },
+    { "msvcrt.dll", "_controlfp", (winapi_proc)win32__controlfp },
+    { "msvcrt.dll", "__set_app_type", (winapi_proc)win32___set_app_type },
+    { "msvcrt.dll", "__p__fmode", (winapi_proc)win32___p__fmode },
+    { "msvcrt.dll", "__p__commode", (winapi_proc)win32___p__commode },
+    { "msvcrt.dll", "_adjust_fdiv", (winapi_proc)win32__adjust_fdiv },
+    { "msvcrt.dll", "__setusermatherr", (winapi_proc)win32___setusermatherr },
+    { "msvcrt.dll", "_initterm", (winapi_proc)win32__initterm },
+    { "msvcrt.dll", "__getmainargs", (winapi_proc)win32___getmainargs },
+    { "msvcrt.dll", "_acmdln", (winapi_proc)win32__acmdln },
+    { "msvcrt.dll", "_except_handler3", (winapi_proc)win32__except_handler3 },
+    { "msvcrt.dll", "_XcptFilter", (winapi_proc)win32__XcptFilter },
+    { "msvcrt.dll", "exit", (winapi_proc)win32_exit },
+    { "msvcrt.dll", "_exit", (winapi_proc)win32__exit },
+    { "msvcrt.dll", "_cexit", (winapi_proc)win32__cexit },
+    { "msvcrt.dll", "_c_exit", (winapi_proc)win32__c_exit },
+    { "msvcrt.dll", "srand", (winapi_proc)win32_srand },
+    { "msvcrt.dll", "rand", (winapi_proc)win32_rand },
+    { "comctl32.dll", "InitCommonControlsEx", (winapi_proc)win32_InitCommonControlsEx },
+    { "winmm.dll", "PlaySoundW", (winapi_proc)win32_PlaySoundW },
     { 0, 0, 0 }
 };
-const int winapi_export_count = 110;
-static const unsigned char winapi_nargs_tbl[] = { 1, 0, 1, 0, 1, 0, 1, 2, 3, 2, 2, 2, 2, 1, 2, 1, 0, 3, 3, 4, 7, 5, 5, 1, 2, 4, 1, 1, 2, 1, 0, 0, 0, 4, 3, 1, 1, 4, 1, 1, 12, 2, 1, 1, 4, 5, 1, 1, 1, 4, 4, 4, 3, 2, 2, 2, 3, 4, 2, 1, 1, 1, 2, 2, 1, 2, 2, 2, 1, 0, 1, 6, 1, 1, 0, 0, 1, 1, 2, 2, 3, 7, 1, 3, 5, 0, 2, 4, 5, 5, 4, 3, 4, 3, 5, 2, 2, 2, 1, 3, 1, 1, 2, 9, 1, 1, 5, 4, 6, 4 };
+const int winapi_export_count = 182;
+static const unsigned char winapi_nargs_tbl[] = { 1, 0, 1, 0, 1, 0, 1, 2, 3, 2, 2, 2, 2, 1, 2, 1, 0, 3, 3, 4, 7, 5, 5, 1, 2, 4, 1, 1, 2, 1, 0, 0, 0, 4, 3, 1, 1, 3, 2, 1, 1, 2, 3, 1, 4, 6, 1, 4, 1, 1, 12, 2, 1, 1, 4, 5, 1, 1, 1, 4, 4, 4, 3, 2, 2, 2, 3, 4, 2, 1, 1, 1, 2, 2, 1, 2, 2, 2, 1, 0, 1, 6, 1, 1, 0, 0, 1, 1, 2, 2, 3, 7, 1, 3, 5, 0, 2, 4, 1, 12, 4, 4, 2, 2, 2, 2, 4, 4, 5, 1, 3, 3, 4, 4, 4, 2, 5, 2, 4, 4, 3, 5, 4, 4, 2, 3, 4, 4, 130, 5, 5, 4, 3, 4, 3, 5, 2, 2, 2, 1, 3, 1, 1, 2, 9, 1, 1, 5, 4, 6, 4, 3, 12, 2, 2, 1, 2, 5, 6, 6, 6, 9, 1, 130, 129, 128, 128, 128, 129, 130, 133, 128, 128, 130, 129, 129, 128, 128, 129, 128, 1, 3 };
 u32 winapi_nargs_export(int i) { return (i >= 0 && i < winapi_export_count) ? winapi_nargs_tbl[i] : 0; }

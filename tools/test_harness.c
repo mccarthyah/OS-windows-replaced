@@ -49,8 +49,10 @@ void serial_printf(const char *fmt, ...)
 
 /* hardware stubs: outb/inb are static inline in types.h and execute on the
    emulated CPU as no-ops (no hardware), so nothing to override here */
-u32 timer_ticks_dummy = 0;
-u32 get_tick_count(void) { return 100; }
+/* The harness has no PIT, so drive the clock from the slice loop: every
+   emulated timeslice advances time by 10 ms (one 100 Hz tick). */
+u32 harness_ticks = 100;
+u32 get_tick_count(void) { return harness_ticks; }
 u32 get_tick_hz(void) { return 100; }
 int thread_current_id(void) { return 0; }
 thread_t *thread_current(void) { return 0; }
@@ -68,7 +70,7 @@ int kbd_is_down(int sc) { (void)sc; return 0; }
 void kb_init(void) {}
 
 /* framebuffer at a fixed physical address filled by the test driver */
-#define FB_ADDR 0x01000000
+#define FB_ADDR 0x04000000
 void *memset(void *d, int c, size_t n) { u8 *p = d; while (n--) *p++ = (u8)c; return d; }
 void *memcpy(void *d, const void *s, size_t n) { u8 *a = d; const u8 *b = s; while (n--) *a++ = *b++; return d; }
 void *memmove(void *d, const void *s, size_t n) { u8 *a = d; const u8 *b = s; if (a < b) { while (n--) *a++ = *b++; } else { a += n; b += n; while (n--) *--a = *--b; } return d; }
@@ -155,19 +157,21 @@ void test_main(void)
     int *nclicks = (int*)0x9A20;
     int clicks_done = 0;
     for (int i = 0; i < total_slices; i++) {
+        harness_ticks += 10;
+        gui_check_timers();
         if (pe_active()) pe_run_slice();
         gui_input_pump();
         gui_cursor_tick();
         if (i >= 4 && clicks_done < *nclicks) {
             int *c = (int*)(0x9020 + clicks_done * 12);
             extern int mouse_x, mouse_y, mouse_buttons;
-            mouse_x = c[0]; mouse_y = c[1]; mouse_buttons = c[2] ? 1 : 0;
+            mouse_x = c[0]; mouse_y = c[1]; mouse_buttons = c[2] & 3;
             gui_input_pump();
             gui_cursor_tick();
-            for (int k = 0; k < 6; k++) { if (pe_active()) pe_run_slice(); gui_input_pump(); }
+            for (int k = 0; k < 6; k++) { harness_ticks += 10; gui_check_timers(); if (pe_active()) pe_run_slice(); gui_input_pump(); }
             mouse_buttons = 0;
             gui_input_pump();
-            for (int k = 0; k < 10; k++) { if (pe_active()) pe_run_slice(); gui_input_pump(); }
+            for (int k = 0; k < 10; k++) { harness_ticks += 10; gui_check_timers(); if (pe_active()) pe_run_slice(); gui_input_pump(); }
             clicks_done++;
         }
     }

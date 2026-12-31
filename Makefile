@@ -15,10 +15,10 @@ BUILD   := build
 KOBJS   := $(BUILD)/entry.o $(BUILD)/isr.o $(BUILD)/switch.o \
            $(BUILD)/kmain.o $(BUILD)/video.o $(BUILD)/serial.o \
            $(BUILD)/idt.o $(BUILD)/kbd.o $(BUILD)/net.o $(BUILD)/thread.o \
-           $(BUILD)/fs.o $(BUILD)/msg.o $(BUILD)/gui.o $(BUILD)/win32.o \
+           $(BUILD)/fs.o $(BUILD)/msg.o $(BUILD)/gui.o $(BUILD)/win32.o $(BUILD)/win32w.o \
            $(BUILD)/winapi_exports.o $(BUILD)/interp.o
 
-APPS    := $(BUILD)/notepad.exe $(BUILD)/mines.exe
+APPS    := $(BUILD)/notepad.exe $(BUILD)/mines.exe $(BUILD)/winmine.exe
 ROOTFS  := $(BUILD)/rootfs
 
 .PHONY: all clean gen apps kernel image iso run
@@ -75,6 +75,11 @@ $(BUILD)/mines.elf: $(BUILD)/crt0.o $(BUILD)/mines.o $(BUILD)/runtime.o $(BUILD)
 $(BUILD)/%.exe: $(BUILD)/%.elf
 	$(PY) tools/elf2pe.py $< $@ --subsystem WINDOWS
 
+# The genuine Windows XP Minesweeper binary: shipped as-is, loaded by our PE
+# loader at its own preferred base with the Unicode/GDI/resource APIs.
+$(BUILD)/winmine.exe: google_drive/winmine.exe | $(BUILD)
+	cp $< $@
+
 apps: $(APPS)
 
 # ---------------- bootloader ----------------
@@ -86,12 +91,16 @@ $(BUILD)/boot2.bin: boot/boot2.S | $(BUILD)
 	$(CC) -m32 -c $< -o $(BUILD)/boot2.o
 	$(LD) -m elf_i386 -Ttext 0x8000 --oformat binary -o $@ $(BUILD)/boot2.o
 
+# The RAM disk occupies whatever is left of the 2880-sector floppy image
+# after the boot sector, stage 2, the kernel header and the kernel itself.
+FAT_SECTORS = $$($(PY) -c "import os; k=os.path.getsize('$(BUILD)/kernel.bin'); print(2880 - 10 - (k + 511)//512)")
+
 # ---------------- filesystem image ----------------
-$(BUILD)/files.fat: $(APPS) tools/mkfat12.py | $(BUILD)
+$(BUILD)/files.fat: $(APPS) $(BUILD)/kernel.bin tools/mkfat12.py | $(BUILD)
 	rm -rf $(ROOTFS) && mkdir -p $(ROOTFS)
 	cp $(APPS) $(ROOTFS)/
-	printf 'Welcome to OS-windows-replaced!\r\n\r\nThis OS boots on x86 VMs and runs Win32-style apps.\r\nBuilt-in apps: notepad.exe and mines.exe (Minesweeper).\r\n\r\nDouble-click the desktop icons or use the Start menu.\r\n' > $(ROOTFS)/readme.txt
-	$(PY) tools/mkfat12.py $(ROOTFS) $(BUILD)/fs_region.bin 2720
+	printf 'Welcome to OS-windows-replaced!\r\n\r\nThis OS boots on x86 VMs and runs Win32-style apps.\r\nBuilt-in apps: notepad.exe and mines.exe (Minesweeper), plus the real\r\nWindows XP winmine.exe binary loaded as-is by the PE loader.\r\n\r\nDouble-click the desktop icons or use the Start menu.\r\n' > $(ROOTFS)/readme.txt
+	$(PY) tools/mkfat12.py $(ROOTFS) $(BUILD)/fs_region.bin $(FAT_SECTORS)
 
 $(BUILD)/os.img: $(BUILD)/boot1.bin $(BUILD)/boot2.bin $(BUILD)/kernel.bin $(BUILD)/files.fat
 	$(PY) tools/mkimage.py $(BUILD)

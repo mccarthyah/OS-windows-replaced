@@ -370,6 +370,7 @@ typedef struct desktop_icon { int x, y, w, h; const char *label; const char *exe
 static desktop_icon_t desk_icons[] = {
     { 16, 16, 56, 64, "Notepad", "notepad.exe" },
     { 16, 96, 56, 64, "Minesweeper", "mines.exe" },
+    { 16, 176, 56, 64, "WinMine", "winmine.exe" },
 };
 #define NDESK_ICONS ((int)(sizeof(desk_icons)/sizeof(desk_icons[0])))
 
@@ -687,6 +688,8 @@ void gui_input_pump(void)
     int mb = mouse_buttons;
     int pressed = (mb & 1) && !(last_mb & 1);
     int released = !(mb & 1) && (last_mb & 1);
+    int rpressed = (mb & 2) && !(last_mb & 2);
+    int rreleased = !(mb & 2) && (last_mb & 2);
     int mx = mouse_x, my = mouse_y;
 
     /* -------- keyboard -------- */
@@ -858,6 +861,45 @@ void gui_input_pump(void)
     }
     if (dragging && !(mb & 1)) dragging = 0;
 
+    /* right button: WM_RBUTTONDOWN / WM_RBUTTONUP (used by Minesweeper marking) */
+    if (rpressed && !mb_win) {
+        window_t *w = window_at(mx, my);
+        if (w) {
+            window_t *c = child_at(w, mx, my);
+            if (!c) {
+                int cx = mx - win_client_x(w), cy = my - win_client_y(w);
+                gui_set_focus(w);
+                raise_window(w);
+                gui_send_message(w->hwnd, WM_RBUTTONDOWN, 2, ((cy & 0xFFFF) << 16) | (cx & 0xFFFF));
+                gui_repaint_all();
+            }
+        }
+    }
+    if (rreleased) {
+        window_t *w = window_at(mx, my);
+        if (w) {
+            window_t *c = child_at(w, mx, my);
+            if (!c) {
+                int cx = mx - win_client_x(w), cy = my - win_client_y(w);
+                gui_send_message(w->hwnd, WM_RBUTTONUP, 0, ((cy & 0xFFFF) << 16) | (cx & 0xFFFF));
+                if (w->proc) gui_repaint_all();
+            }
+        }
+    }
+
+    /* mouse-up on a top-level window client (app windows track press/release) */
+    if (released && !mb_win) {
+        window_t *w = window_at(mx, my);
+        if (w) {
+            window_t *c = child_at(w, mx, my);
+            if (!c) {
+                int cx = mx - win_client_x(w), cy = my - win_client_y(w);
+                gui_send_message(w->hwnd, WM_LBUTTONUP, 0, ((cy & 0xFFFF) << 16) | (cx & 0xFFFF));
+                if (w->proc) gui_repaint_all();
+            }
+        }
+    }
+
     /* mouse-up on a pressed control */
     if (released && mb_win) {
         window_t *c = mb_win;
@@ -892,15 +934,16 @@ void gui_input_pump(void)
 /* ---------------- start menu ---------------- */
 void gui_start_menu(void)
 {
-    int smw = 180, smh = 96;
+    int smw = 180, smh = 116;
     int smx = 4, smy = (int)v_height - TASKBAR_H - smh;
     fill_rect(smx, smy, smw, smh, rgb(0xE8,0xE8,0xE8));
     outline_rect(smx, smy, smw, smh, rgb(0x60,0x60,0x60));
     fill_rect(smx, smy, smw, 18, rgb(0x1A,0x5F,0xB4));
     gdi_text(smx + 8, smy + 5, "OS-windows-replaced", -1, 0xFFFFFF, rgb(0x1A,0x5F,0xB4), 0);
-    gdi_text(smx + 10, smy + 28, "Notepad", -1, 0x000000, rgb(0xE8,0xE8,0xE8), 1);
-    gdi_text(smx + 10, smy + 48, "Minesweeper", -1, 0x000000, rgb(0xE8,0xE8,0xE8), 1);
-    gdi_text(smx + 10, smy + 68, "(click to launch)", -1, 0x606060, rgb(0xE8,0xE8,0xE8), 1);
+    gdi_text(smx + 10, smy + 26, "Notepad", -1, 0x000000, rgb(0xE8,0xE8,0xE8), 1);
+    gdi_text(smx + 10, smy + 44, "Minesweeper", -1, 0x000000, rgb(0xE8,0xE8,0xE8), 1);
+    gdi_text(smx + 10, smy + 62, "WinMine (real XP binary)", -1, 0x000000, rgb(0xE8,0xE8,0xE8), 1);
+    gdi_text(smx + 10, smy + 88, "(click to launch)", -1, 0x606060, rgb(0xE8,0xE8,0xE8), 1);
 
     /* wait for a click on a menu item */
     int prev = mouse_buttons & 1;
@@ -908,16 +951,22 @@ void gui_start_menu(void)
         gui_cursor_tick();
         int now = mouse_buttons & 1;
         if (now && !prev) {
-            if (mouse_x >= smx && mouse_x < smx + smw && mouse_y >= smy + 24 && mouse_y < smy + 44) {
+            if (mouse_x >= smx && mouse_x < smx + smw && mouse_y >= smy + 22 && mouse_y < smy + 40) {
                 extern int win32_run_exe(const char *name);
                 gui_repaint_all();
                 win32_run_exe("notepad.exe");
                 return;
             }
-            if (mouse_x >= smx && mouse_x < smx + smw && mouse_y >= smy + 44 && mouse_y < smy + 64) {
+            if (mouse_x >= smx && mouse_x < smx + smw && mouse_y >= smy + 40 && mouse_y < smy + 58) {
                 extern int win32_run_exe(const char *name);
                 gui_repaint_all();
                 win32_run_exe("mines.exe");
+                return;
+            }
+            if (mouse_x >= smx && mouse_x < smx + smw && mouse_y >= smy + 58 && mouse_y < smy + 78) {
+                extern int win32_run_exe(const char *name);
+                gui_repaint_all();
+                win32_run_exe("winmine.exe");
                 return;
             }
             if (mouse_y < smy || mouse_y >= smy + smh || mouse_x >= smx + smw) break;

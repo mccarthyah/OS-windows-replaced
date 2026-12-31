@@ -223,6 +223,66 @@ GetSystemTimeAsFileTime:
     jmp *__imp_GetSystemTimeAsFileTime
 .globl __thunk_GetSystemTimeAsFileTime
 __thunk_GetSystemTimeAsFileTime:
+.globl FindResourceW
+.type FindResourceW,@function
+FindResourceW:
+    jmp *__imp_FindResourceW
+.globl __thunk_FindResourceW
+__thunk_FindResourceW:
+.globl LoadResource
+.type LoadResource,@function
+LoadResource:
+    jmp *__imp_LoadResource
+.globl __thunk_LoadResource
+__thunk_LoadResource:
+.globl LockResource
+.type LockResource,@function
+LockResource:
+    jmp *__imp_LockResource
+.globl __thunk_LockResource
+__thunk_LockResource:
+.globl lstrlenW
+.type lstrlenW,@function
+lstrlenW:
+    jmp *__imp_lstrlenW
+.globl __thunk_lstrlenW
+__thunk_lstrlenW:
+.globl lstrcpyW
+.type lstrcpyW,@function
+lstrcpyW:
+    jmp *__imp_lstrcpyW
+.globl __thunk_lstrcpyW
+__thunk_lstrcpyW:
+.globl GetModuleFileNameA
+.type GetModuleFileNameA,@function
+GetModuleFileNameA:
+    jmp *__imp_GetModuleFileNameA
+.globl __thunk_GetModuleFileNameA
+__thunk_GetModuleFileNameA:
+.globl GetStartupInfoA
+.type GetStartupInfoA,@function
+GetStartupInfoA:
+    jmp *__imp_GetStartupInfoA
+.globl __thunk_GetStartupInfoA
+__thunk_GetStartupInfoA:
+.globl GetPrivateProfileIntW
+.type GetPrivateProfileIntW,@function
+GetPrivateProfileIntW:
+    jmp *__imp_GetPrivateProfileIntW
+.globl __thunk_GetPrivateProfileIntW
+__thunk_GetPrivateProfileIntW:
+.globl GetPrivateProfileStringW
+.type GetPrivateProfileStringW,@function
+GetPrivateProfileStringW:
+    jmp *__imp_GetPrivateProfileStringW
+.globl __thunk_GetPrivateProfileStringW
+__thunk_GetPrivateProfileStringW:
+.globl OutputDebugStringA
+.type OutputDebugStringA,@function
+OutputDebugStringA:
+    jmp *__imp_OutputDebugStringA
+.globl __thunk_OutputDebugStringA
+__thunk_OutputDebugStringA:
 .globl MessageBoxA
 .type MessageBoxA,@function
 MessageBoxA:
@@ -529,6 +589,192 @@ SetLayeredWindowAttributes:
     jmp *__imp_SetLayeredWindowAttributes
 .globl __thunk_SetLayeredWindowAttributes
 __thunk_SetLayeredWindowAttributes:
+.globl RegisterClassW
+.type RegisterClassW,@function
+RegisterClassW:
+    jmp *__imp_RegisterClassW
+.globl __thunk_RegisterClassW
+__thunk_RegisterClassW:
+.globl CreateWindowExW
+.type CreateWindowExW,@function
+CreateWindowExW:
+    jmp *__imp_CreateWindowExW
+.globl __thunk_CreateWindowExW
+__thunk_CreateWindowExW:
+.globl DefWindowProcW
+.type DefWindowProcW,@function
+DefWindowProcW:
+    jmp *__imp_DefWindowProcW
+.globl __thunk_DefWindowProcW
+__thunk_DefWindowProcW:
+.globl MessageBoxW
+.type MessageBoxW,@function
+MessageBoxW:
+    jmp *__imp_MessageBoxW
+.globl __thunk_MessageBoxW
+__thunk_MessageBoxW:
+.globl LoadIconW
+.type LoadIconW,@function
+LoadIconW:
+    jmp *__imp_LoadIconW
+.globl __thunk_LoadIconW
+__thunk_LoadIconW:
+.globl LoadCursorW
+.type LoadCursorW,@function
+LoadCursorW:
+    jmp *__imp_LoadCursorW
+.globl __thunk_LoadCursorW
+__thunk_LoadCursorW:
+.globl LoadMenuW
+.type LoadMenuW,@function
+LoadMenuW:
+    jmp *__imp_LoadMenuW
+.globl __thunk_LoadMenuW
+__thunk_LoadMenuW:
+.globl LoadAcceleratorsW
+.type LoadAcceleratorsW,@function
+LoadAcceleratorsW:
+    jmp *__imp_LoadAcceleratorsW
+.globl __thunk_LoadAcceleratorsW
+__thunk_LoadAcceleratorsW:
+.globl LoadStringW
+.type LoadStringW,@function
+LoadStringW:
+    jmp *__imp_LoadStringW
+.globl __thunk_LoadStringW
+__thunk_LoadStringW:
+.globl GetMessageW
+.type GetMessageW,@function
+GetMessageW:
+    jmp *__imp_GetMessageW
+.globl __thunk_GetMessageW
+__thunk_GetMessageW:
+.globl PeekMessageW
+.type PeekMessageW,@function
+PeekMessageW:
+    jmp *__imp_PeekMessageW
+.globl __thunk_PeekMessageW
+__thunk_PeekMessageW:
+.globl DispatchMessageW
+.type DispatchMessageW,@function
+DispatchMessageW:
+    jmp *__imp_DispatchMessageW
+.globl __thunk_DispatchMessageW
+__thunk_DispatchMessageW:
+.globl TranslateAcceleratorW
+.type TranslateAcceleratorW,@function
+TranslateAcceleratorW:
+    jmp *__imp_TranslateAcceleratorW
+.globl __thunk_TranslateAcceleratorW
+__thunk_TranslateAcceleratorW:
+.globl SetDlgItemTextW
+.type SetDlgItemTextW,@function
+SetDlgItemTextW:
+    jmp *__imp_SetDlgItemTextW
+.globl __thunk_SetDlgItemTextW
+__thunk_SetDlgItemTextW:
+.globl GetDlgItemTextW
+.type GetDlgItemTextW,@function
+GetDlgItemTextW:
+    jmp *__imp_GetDlgItemTextW
+.globl __thunk_GetDlgItemTextW
+__thunk_GetDlgItemTextW:
+.globl SetDlgItemInt
+.type SetDlgItemInt,@function
+SetDlgItemInt:
+    jmp *__imp_SetDlgItemInt
+.globl __thunk_SetDlgItemInt
+__thunk_SetDlgItemInt:
+.globl GetDlgItemInt
+.type GetDlgItemInt,@function
+GetDlgItemInt:
+    jmp *__imp_GetDlgItemInt
+.globl __thunk_GetDlgItemInt
+__thunk_GetDlgItemInt:
+.globl GetDlgItem
+.type GetDlgItem,@function
+GetDlgItem:
+    jmp *__imp_GetDlgItem
+.globl __thunk_GetDlgItem
+__thunk_GetDlgItem:
+.globl DialogBoxParamW
+.type DialogBoxParamW,@function
+DialogBoxParamW:
+    jmp *__imp_DialogBoxParamW
+.globl __thunk_DialogBoxParamW
+__thunk_DialogBoxParamW:
+.globl EndDialog
+.type EndDialog,@function
+EndDialog:
+    jmp *__imp_EndDialog
+.globl __thunk_EndDialog
+__thunk_EndDialog:
+.globl GetMenuItemRect
+.type GetMenuItemRect,@function
+GetMenuItemRect:
+    jmp *__imp_GetMenuItemRect
+.globl __thunk_GetMenuItemRect
+__thunk_GetMenuItemRect:
+.globl MapWindowPoints
+.type MapWindowPoints,@function
+MapWindowPoints:
+    jmp *__imp_MapWindowPoints
+.globl __thunk_MapWindowPoints
+__thunk_MapWindowPoints:
+.globl PtInRect
+.type PtInRect,@function
+PtInRect:
+    jmp *__imp_PtInRect
+.globl __thunk_PtInRect
+__thunk_PtInRect:
+.globl SetRect
+.type SetRect,@function
+SetRect:
+    jmp *__imp_SetRect
+.globl __thunk_SetRect
+__thunk_SetRect:
+.globl ShellAboutW
+.type ShellAboutW,@function
+ShellAboutW:
+    jmp *__imp_ShellAboutW
+.globl __thunk_ShellAboutW
+__thunk_ShellAboutW:
+.globl WinHelpW
+.type WinHelpW,@function
+WinHelpW:
+    jmp *__imp_WinHelpW
+.globl __thunk_WinHelpW
+__thunk_WinHelpW:
+.globl SetMenu
+.type SetMenu,@function
+SetMenu:
+    jmp *__imp_SetMenu
+.globl __thunk_SetMenu
+__thunk_SetMenu:
+.globl CheckMenuItem
+.type CheckMenuItem,@function
+CheckMenuItem:
+    jmp *__imp_CheckMenuItem
+.globl __thunk_CheckMenuItem
+__thunk_CheckMenuItem:
+.globl PostMessageW
+.type PostMessageW,@function
+PostMessageW:
+    jmp *__imp_PostMessageW
+.globl __thunk_PostMessageW
+__thunk_PostMessageW:
+.globl SendMessageW
+.type SendMessageW,@function
+SendMessageW:
+    jmp *__imp_SendMessageW
+.globl __thunk_SendMessageW
+__thunk_SendMessageW:
+.globl wsprintfW
+.type wsprintfW,@function
+wsprintfW:
+    jmp *__imp_wsprintfW
+.globl __thunk_wsprintfW
+__thunk_wsprintfW:
 .globl Rectangle
 .type Rectangle,@function
 Rectangle:
@@ -661,4 +907,190 @@ SetViewportOrgEx:
     jmp *__imp_SetViewportOrgEx
 .globl __thunk_SetViewportOrgEx
 __thunk_SetViewportOrgEx:
+.globl CreateCompatibleBitmap
+.type CreateCompatibleBitmap,@function
+CreateCompatibleBitmap:
+    jmp *__imp_CreateCompatibleBitmap
+.globl __thunk_CreateCompatibleBitmap
+__thunk_CreateCompatibleBitmap:
+.globl SetDIBitsToDevice
+.type SetDIBitsToDevice,@function
+SetDIBitsToDevice:
+    jmp *__imp_SetDIBitsToDevice
+.globl __thunk_SetDIBitsToDevice
+__thunk_SetDIBitsToDevice:
+.globl SetROP2
+.type SetROP2,@function
+SetROP2:
+    jmp *__imp_SetROP2
+.globl __thunk_SetROP2
+__thunk_SetROP2:
+.globl GetDeviceCaps
+.type GetDeviceCaps,@function
+GetDeviceCaps:
+    jmp *__imp_GetDeviceCaps
+.globl __thunk_GetDeviceCaps
+__thunk_GetDeviceCaps:
+.globl GetLayout
+.type GetLayout,@function
+GetLayout:
+    jmp *__imp_GetLayout
+.globl __thunk_GetLayout
+__thunk_GetLayout:
+.globl SetLayout
+.type SetLayout,@function
+SetLayout:
+    jmp *__imp_SetLayout
+.globl __thunk_SetLayout
+__thunk_SetLayout:
+.globl RegOpenKeyExA
+.type RegOpenKeyExA,@function
+RegOpenKeyExA:
+    jmp *__imp_RegOpenKeyExA
+.globl __thunk_RegOpenKeyExA
+__thunk_RegOpenKeyExA:
+.globl RegQueryValueExA
+.type RegQueryValueExA,@function
+RegQueryValueExA:
+    jmp *__imp_RegQueryValueExA
+.globl __thunk_RegQueryValueExA
+__thunk_RegQueryValueExA:
+.globl RegQueryValueExW
+.type RegQueryValueExW,@function
+RegQueryValueExW:
+    jmp *__imp_RegQueryValueExW
+.globl __thunk_RegQueryValueExW
+__thunk_RegQueryValueExW:
+.globl RegSetValueExW
+.type RegSetValueExW,@function
+RegSetValueExW:
+    jmp *__imp_RegSetValueExW
+.globl __thunk_RegSetValueExW
+__thunk_RegSetValueExW:
+.globl RegCreateKeyExW
+.type RegCreateKeyExW,@function
+RegCreateKeyExW:
+    jmp *__imp_RegCreateKeyExW
+.globl __thunk_RegCreateKeyExW
+__thunk_RegCreateKeyExW:
+.globl RegCloseKey
+.type RegCloseKey,@function
+RegCloseKey:
+    jmp *__imp_RegCloseKey
+.globl __thunk_RegCloseKey
+__thunk_RegCloseKey:
+.globl _controlfp
+.type _controlfp,@function
+_controlfp:
+    jmp *__imp__controlfp
+.globl __thunk__controlfp
+__thunk__controlfp:
+.globl __set_app_type
+.type __set_app_type,@function
+__set_app_type:
+    jmp *__imp___set_app_type
+.globl __thunk___set_app_type
+__thunk___set_app_type:
+.globl __p__fmode
+.type __p__fmode,@function
+__p__fmode:
+    jmp *__imp___p__fmode
+.globl __thunk___p__fmode
+__thunk___p__fmode:
+.globl __p__commode
+.type __p__commode,@function
+__p__commode:
+    jmp *__imp___p__commode
+.globl __thunk___p__commode
+__thunk___p__commode:
+.globl _adjust_fdiv
+.type _adjust_fdiv,@function
+_adjust_fdiv:
+    jmp *__imp__adjust_fdiv
+.globl __thunk__adjust_fdiv
+__thunk__adjust_fdiv:
+.globl __setusermatherr
+.type __setusermatherr,@function
+__setusermatherr:
+    jmp *__imp___setusermatherr
+.globl __thunk___setusermatherr
+__thunk___setusermatherr:
+.globl _initterm
+.type _initterm,@function
+_initterm:
+    jmp *__imp__initterm
+.globl __thunk__initterm
+__thunk__initterm:
+.globl __getmainargs
+.type __getmainargs,@function
+__getmainargs:
+    jmp *__imp___getmainargs
+.globl __thunk___getmainargs
+__thunk___getmainargs:
+.globl _acmdln
+.type _acmdln,@function
+_acmdln:
+    jmp *__imp__acmdln
+.globl __thunk__acmdln
+__thunk__acmdln:
+.globl _except_handler3
+.type _except_handler3,@function
+_except_handler3:
+    jmp *__imp__except_handler3
+.globl __thunk__except_handler3
+__thunk__except_handler3:
+.globl _XcptFilter
+.type _XcptFilter,@function
+_XcptFilter:
+    jmp *__imp__XcptFilter
+.globl __thunk__XcptFilter
+__thunk__XcptFilter:
+.globl exit
+.type exit,@function
+exit:
+    jmp *__imp_exit
+.globl __thunk_exit
+__thunk_exit:
+.globl _exit
+.type _exit,@function
+_exit:
+    jmp *__imp__exit
+.globl __thunk__exit
+__thunk__exit:
+.globl _cexit
+.type _cexit,@function
+_cexit:
+    jmp *__imp__cexit
+.globl __thunk__cexit
+__thunk__cexit:
+.globl _c_exit
+.type _c_exit,@function
+_c_exit:
+    jmp *__imp__c_exit
+.globl __thunk__c_exit
+__thunk__c_exit:
+.globl srand
+.type srand,@function
+srand:
+    jmp *__imp_srand
+.globl __thunk_srand
+__thunk_srand:
+.globl rand
+.type rand,@function
+rand:
+    jmp *__imp_rand
+.globl __thunk_rand
+__thunk_rand:
+.globl InitCommonControlsEx
+.type InitCommonControlsEx,@function
+InitCommonControlsEx:
+    jmp *__imp_InitCommonControlsEx
+.globl __thunk_InitCommonControlsEx
+__thunk_InitCommonControlsEx:
+.globl PlaySoundW
+.type PlaySoundW,@function
+PlaySoundW:
+    jmp *__imp_PlaySoundW
+.globl __thunk_PlaySoundW
+__thunk_PlaySoundW:
 .section .note.GNU-stack,"",@progbits

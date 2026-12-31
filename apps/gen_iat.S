@@ -187,6 +187,56 @@ __imp_DeleteFileA:
 .size __imp_GetSystemTimeAsFileTime,4
 __imp_GetSystemTimeAsFileTime:
     .long 0
+.globl __imp_FindResourceW
+.type __imp_FindResourceW,@object
+.size __imp_FindResourceW,4
+__imp_FindResourceW:
+    .long 0
+.globl __imp_LoadResource
+.type __imp_LoadResource,@object
+.size __imp_LoadResource,4
+__imp_LoadResource:
+    .long 0
+.globl __imp_LockResource
+.type __imp_LockResource,@object
+.size __imp_LockResource,4
+__imp_LockResource:
+    .long 0
+.globl __imp_lstrlenW
+.type __imp_lstrlenW,@object
+.size __imp_lstrlenW,4
+__imp_lstrlenW:
+    .long 0
+.globl __imp_lstrcpyW
+.type __imp_lstrcpyW,@object
+.size __imp_lstrcpyW,4
+__imp_lstrcpyW:
+    .long 0
+.globl __imp_GetModuleFileNameA
+.type __imp_GetModuleFileNameA,@object
+.size __imp_GetModuleFileNameA,4
+__imp_GetModuleFileNameA:
+    .long 0
+.globl __imp_GetStartupInfoA
+.type __imp_GetStartupInfoA,@object
+.size __imp_GetStartupInfoA,4
+__imp_GetStartupInfoA:
+    .long 0
+.globl __imp_GetPrivateProfileIntW
+.type __imp_GetPrivateProfileIntW,@object
+.size __imp_GetPrivateProfileIntW,4
+__imp_GetPrivateProfileIntW:
+    .long 0
+.globl __imp_GetPrivateProfileStringW
+.type __imp_GetPrivateProfileStringW,@object
+.size __imp_GetPrivateProfileStringW,4
+__imp_GetPrivateProfileStringW:
+    .long 0
+.globl __imp_OutputDebugStringA
+.type __imp_OutputDebugStringA,@object
+.size __imp_OutputDebugStringA,4
+__imp_OutputDebugStringA:
+    .long 0
 .globl __imp_MessageBoxA
 .type __imp_MessageBoxA,@object
 .size __imp_MessageBoxA,4
@@ -442,6 +492,161 @@ __imp_EnableWindow:
 .size __imp_SetLayeredWindowAttributes,4
 __imp_SetLayeredWindowAttributes:
     .long 0
+.globl __imp_RegisterClassW
+.type __imp_RegisterClassW,@object
+.size __imp_RegisterClassW,4
+__imp_RegisterClassW:
+    .long 0
+.globl __imp_CreateWindowExW
+.type __imp_CreateWindowExW,@object
+.size __imp_CreateWindowExW,4
+__imp_CreateWindowExW:
+    .long 0
+.globl __imp_DefWindowProcW
+.type __imp_DefWindowProcW,@object
+.size __imp_DefWindowProcW,4
+__imp_DefWindowProcW:
+    .long 0
+.globl __imp_MessageBoxW
+.type __imp_MessageBoxW,@object
+.size __imp_MessageBoxW,4
+__imp_MessageBoxW:
+    .long 0
+.globl __imp_LoadIconW
+.type __imp_LoadIconW,@object
+.size __imp_LoadIconW,4
+__imp_LoadIconW:
+    .long 0
+.globl __imp_LoadCursorW
+.type __imp_LoadCursorW,@object
+.size __imp_LoadCursorW,4
+__imp_LoadCursorW:
+    .long 0
+.globl __imp_LoadMenuW
+.type __imp_LoadMenuW,@object
+.size __imp_LoadMenuW,4
+__imp_LoadMenuW:
+    .long 0
+.globl __imp_LoadAcceleratorsW
+.type __imp_LoadAcceleratorsW,@object
+.size __imp_LoadAcceleratorsW,4
+__imp_LoadAcceleratorsW:
+    .long 0
+.globl __imp_LoadStringW
+.type __imp_LoadStringW,@object
+.size __imp_LoadStringW,4
+__imp_LoadStringW:
+    .long 0
+.globl __imp_GetMessageW
+.type __imp_GetMessageW,@object
+.size __imp_GetMessageW,4
+__imp_GetMessageW:
+    .long 0
+.globl __imp_PeekMessageW
+.type __imp_PeekMessageW,@object
+.size __imp_PeekMessageW,4
+__imp_PeekMessageW:
+    .long 0
+.globl __imp_DispatchMessageW
+.type __imp_DispatchMessageW,@object
+.size __imp_DispatchMessageW,4
+__imp_DispatchMessageW:
+    .long 0
+.globl __imp_TranslateAcceleratorW
+.type __imp_TranslateAcceleratorW,@object
+.size __imp_TranslateAcceleratorW,4
+__imp_TranslateAcceleratorW:
+    .long 0
+.globl __imp_SetDlgItemTextW
+.type __imp_SetDlgItemTextW,@object
+.size __imp_SetDlgItemTextW,4
+__imp_SetDlgItemTextW:
+    .long 0
+.globl __imp_GetDlgItemTextW
+.type __imp_GetDlgItemTextW,@object
+.size __imp_GetDlgItemTextW,4
+__imp_GetDlgItemTextW:
+    .long 0
+.globl __imp_SetDlgItemInt
+.type __imp_SetDlgItemInt,@object
+.size __imp_SetDlgItemInt,4
+__imp_SetDlgItemInt:
+    .long 0
+.globl __imp_GetDlgItemInt
+.type __imp_GetDlgItemInt,@object
+.size __imp_GetDlgItemInt,4
+__imp_GetDlgItemInt:
+    .long 0
+.globl __imp_GetDlgItem
+.type __imp_GetDlgItem,@object
+.size __imp_GetDlgItem,4
+__imp_GetDlgItem:
+    .long 0
+.globl __imp_DialogBoxParamW
+.type __imp_DialogBoxParamW,@object
+.size __imp_DialogBoxParamW,4
+__imp_DialogBoxParamW:
+    .long 0
+.globl __imp_EndDialog
+.type __imp_EndDialog,@object
+.size __imp_EndDialog,4
+__imp_EndDialog:
+    .long 0
+.globl __imp_GetMenuItemRect
+.type __imp_GetMenuItemRect,@object
+.size __imp_GetMenuItemRect,4
+__imp_GetMenuItemRect:
+    .long 0
+.globl __imp_MapWindowPoints
+.type __imp_MapWindowPoints,@object
+.size __imp_MapWindowPoints,4
+__imp_MapWindowPoints:
+    .long 0
+.globl __imp_PtInRect
+.type __imp_PtInRect,@object
+.size __imp_PtInRect,4
+__imp_PtInRect:
+    .long 0
+.globl __imp_SetRect
+.type __imp_SetRect,@object
+.size __imp_SetRect,4
+__imp_SetRect:
+    .long 0
+.globl __imp_ShellAboutW
+.type __imp_ShellAboutW,@object
+.size __imp_ShellAboutW,4
+__imp_ShellAboutW:
+    .long 0
+.globl __imp_WinHelpW
+.type __imp_WinHelpW,@object
+.size __imp_WinHelpW,4
+__imp_WinHelpW:
+    .long 0
+.globl __imp_SetMenu
+.type __imp_SetMenu,@object
+.size __imp_SetMenu,4
+__imp_SetMenu:
+    .long 0
+.globl __imp_CheckMenuItem
+.type __imp_CheckMenuItem,@object
+.size __imp_CheckMenuItem,4
+__imp_CheckMenuItem:
+    .long 0
+.globl __imp_PostMessageW
+.type __imp_PostMessageW,@object
+.size __imp_PostMessageW,4
+__imp_PostMessageW:
+    .long 0
+.globl __imp_SendMessageW
+.type __imp_SendMessageW,@object
+.size __imp_SendMessageW,4
+__imp_SendMessageW:
+    .long 0
+.globl __imp_wsprintfW
+.type __imp_wsprintfW,@object
+.size __imp_wsprintfW,4
+__imp_wsprintfW:
+    .long 0
 .globl __imp_Rectangle
 .type __imp_Rectangle,@object
 .size __imp_Rectangle,4
@@ -551,5 +756,160 @@ __imp_PatBlt:
 .type __imp_SetViewportOrgEx,@object
 .size __imp_SetViewportOrgEx,4
 __imp_SetViewportOrgEx:
+    .long 0
+.globl __imp_CreateCompatibleBitmap
+.type __imp_CreateCompatibleBitmap,@object
+.size __imp_CreateCompatibleBitmap,4
+__imp_CreateCompatibleBitmap:
+    .long 0
+.globl __imp_SetDIBitsToDevice
+.type __imp_SetDIBitsToDevice,@object
+.size __imp_SetDIBitsToDevice,4
+__imp_SetDIBitsToDevice:
+    .long 0
+.globl __imp_SetROP2
+.type __imp_SetROP2,@object
+.size __imp_SetROP2,4
+__imp_SetROP2:
+    .long 0
+.globl __imp_GetDeviceCaps
+.type __imp_GetDeviceCaps,@object
+.size __imp_GetDeviceCaps,4
+__imp_GetDeviceCaps:
+    .long 0
+.globl __imp_GetLayout
+.type __imp_GetLayout,@object
+.size __imp_GetLayout,4
+__imp_GetLayout:
+    .long 0
+.globl __imp_SetLayout
+.type __imp_SetLayout,@object
+.size __imp_SetLayout,4
+__imp_SetLayout:
+    .long 0
+.globl __imp_RegOpenKeyExA
+.type __imp_RegOpenKeyExA,@object
+.size __imp_RegOpenKeyExA,4
+__imp_RegOpenKeyExA:
+    .long 0
+.globl __imp_RegQueryValueExA
+.type __imp_RegQueryValueExA,@object
+.size __imp_RegQueryValueExA,4
+__imp_RegQueryValueExA:
+    .long 0
+.globl __imp_RegQueryValueExW
+.type __imp_RegQueryValueExW,@object
+.size __imp_RegQueryValueExW,4
+__imp_RegQueryValueExW:
+    .long 0
+.globl __imp_RegSetValueExW
+.type __imp_RegSetValueExW,@object
+.size __imp_RegSetValueExW,4
+__imp_RegSetValueExW:
+    .long 0
+.globl __imp_RegCreateKeyExW
+.type __imp_RegCreateKeyExW,@object
+.size __imp_RegCreateKeyExW,4
+__imp_RegCreateKeyExW:
+    .long 0
+.globl __imp_RegCloseKey
+.type __imp_RegCloseKey,@object
+.size __imp_RegCloseKey,4
+__imp_RegCloseKey:
+    .long 0
+.globl __imp__controlfp
+.type __imp__controlfp,@object
+.size __imp__controlfp,4
+__imp__controlfp:
+    .long 0
+.globl __imp___set_app_type
+.type __imp___set_app_type,@object
+.size __imp___set_app_type,4
+__imp___set_app_type:
+    .long 0
+.globl __imp___p__fmode
+.type __imp___p__fmode,@object
+.size __imp___p__fmode,4
+__imp___p__fmode:
+    .long 0
+.globl __imp___p__commode
+.type __imp___p__commode,@object
+.size __imp___p__commode,4
+__imp___p__commode:
+    .long 0
+.globl __imp__adjust_fdiv
+.type __imp__adjust_fdiv,@object
+.size __imp__adjust_fdiv,4
+__imp__adjust_fdiv:
+    .long 0
+.globl __imp___setusermatherr
+.type __imp___setusermatherr,@object
+.size __imp___setusermatherr,4
+__imp___setusermatherr:
+    .long 0
+.globl __imp__initterm
+.type __imp__initterm,@object
+.size __imp__initterm,4
+__imp__initterm:
+    .long 0
+.globl __imp___getmainargs
+.type __imp___getmainargs,@object
+.size __imp___getmainargs,4
+__imp___getmainargs:
+    .long 0
+.globl __imp__acmdln
+.type __imp__acmdln,@object
+.size __imp__acmdln,4
+__imp__acmdln:
+    .long 0
+.globl __imp__except_handler3
+.type __imp__except_handler3,@object
+.size __imp__except_handler3,4
+__imp__except_handler3:
+    .long 0
+.globl __imp__XcptFilter
+.type __imp__XcptFilter,@object
+.size __imp__XcptFilter,4
+__imp__XcptFilter:
+    .long 0
+.globl __imp_exit
+.type __imp_exit,@object
+.size __imp_exit,4
+__imp_exit:
+    .long 0
+.globl __imp__exit
+.type __imp__exit,@object
+.size __imp__exit,4
+__imp__exit:
+    .long 0
+.globl __imp__cexit
+.type __imp__cexit,@object
+.size __imp__cexit,4
+__imp__cexit:
+    .long 0
+.globl __imp__c_exit
+.type __imp__c_exit,@object
+.size __imp__c_exit,4
+__imp__c_exit:
+    .long 0
+.globl __imp_srand
+.type __imp_srand,@object
+.size __imp_srand,4
+__imp_srand:
+    .long 0
+.globl __imp_rand
+.type __imp_rand,@object
+.size __imp_rand,4
+__imp_rand:
+    .long 0
+.globl __imp_InitCommonControlsEx
+.type __imp_InitCommonControlsEx,@object
+.size __imp_InitCommonControlsEx,4
+__imp_InitCommonControlsEx:
+    .long 0
+.globl __imp_PlaySoundW
+.type __imp_PlaySoundW,@object
+.size __imp_PlaySoundW,4
+__imp_PlaySoundW:
     .long 0
 .section .note.GNU-stack,"",@progbits

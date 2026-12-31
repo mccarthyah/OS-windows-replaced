@@ -2,8 +2,8 @@
 
 A from-scratch 32-bit x86 hobby operating system that boots on a stock x86 VM
 (QEMU / VirtualBox / Bochs), brings up a graphical desktop, and runs
-**Win32-style PE32 executables** — including the bundled **Notepad** and
-**Minesweeper**.
+**Win32 PE32 executables** — the bundled Notepad and Minesweeper, and the
+genuine **Windows XP `winmine.exe`** binary from Drive, unmodified.
 
 ![Notepad](docs/screenshots/notepad.png)
 
@@ -28,8 +28,15 @@ A from-scratch 32-bit x86 hobby operating system that boots on a stock x86 VM
 * **Working apps**: Notepad (loads `readme.txt`, edit control, buttons, About
   dialog, New/Open/Save) and Minesweeper (9x9, 10 mines, first-click safe,
   flood-fill reveal, flags with right click, New Game).
+* **The real Windows XP Minesweeper** (`google_drive/winmine.exe`, a 119 KB
+  Unicode PE32 built by Microsoft) runs unmodified on top of the same
+  interpreter: its own PE loader path, its own resource sets (4-bit colour
+  bitmap sprites for the tiles, LED digits and smiley), its INI/registry
+  settings and its WinSock-free message loop all work. Left click reveals
+  cells (1/2/3 in blue/green/red), right click plants flags and decrements the
+  mine counter, and the timer counts up.
 
-![Minesweeper](docs/screenshots/minesweeper-playing.png)
+![Windows XP winmine.exe running on OS-windows-replaced](docs/screenshots/winmine.png)
 
 ## Building
 
@@ -48,6 +55,7 @@ Generated artifacts:
 | `build/os.iso` | ~1.5 MB | El Torito bootable CD-ROM image (floppy emulation) |
 | `build/notepad.exe` | 9.7 KB | PE32 Win32 app (bundled in the image) |
 | `build/mines.exe` | 13.8 KB | PE32 Win32 app (bundled in the image) |
+| `build/winmine.exe` | 117 KB | The real Windows XP Minesweeper (bundled in the image) |
 
 ## Running
 

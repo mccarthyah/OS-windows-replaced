@@ -141,7 +141,34 @@ apps/app.ld         (.text @ 0x02001000, .idata page-aligned)
 `elf2pe.py` keeps the ELF virtual addresses as RVAs and asserts that the
 `__imp_*` slots appear in `IMPORT_LIST` order — an earlier bug had GNU ld emit
 the slots in reverse order, so every IAT slot pointed at the wrong API and
-calls jumped into the middle of unrelated functions.
+calls jumped into the middle of unrelated functions.  It also requires the API
+list to be **contiguous per DLL** (the PE import directory has one IAT run per
+DLL); `tools/gen.py` now groups `APIS` by DLL for exactly that reason, since
+appending new APIs to the list used to interleave DLLs and silently corrupt
+every remaining import.
+
+### Running third-party PE32 binaries
+
+The interpreter is not limited to the bundled apps.  `google_drive/winmine.exe`
+— the genuine Windows XP Minesweeper, a 119 KB Unicode PE32 linked at
+`0x01000000` with a 102-slot import table and an `.rsrc` tree — runs unchanged:
+
+* `pe_load()` honours the image's preferred base, so no relocation is needed,
+  fills the IAT by name against the exported API table, and maps the resource
+  tree (`FindResourceW`/`LoadResource`/`LockResource` hand back pointers into
+  the loaded image, tagged `0x70000000 | rva`).
+* The 4-bit DIB sprite sheets (tiles, LED digits, smiley) are pushed to the
+  framebuffer by `SetDIBitsToDevice` and then blitted with `BitBlt`; the
+  bottom-up scanline index is `idx = top_down ? startScan + j
+  : startScan + (lines - 1 - j)` because XP passes `lpBits` already offset
+  into a tall sheet.
+* `wParam`-style INI settings go through the registry/profile shim
+  (`GetPrivateProfileIntW`, `RegQueryValueEx*`); `reg_seed_defaults()` seeds
+  the defaults XP expects, including `Color`, which selects the colour sprite
+  set (410/420/430) over the monochrome one (411/421/431).
+* The GUI input pump delivers `WM_LBUTTONDOWN`/`WM_LBUTTONUP` **and**
+  `WM_RBUTTONDOWN`/`WM_RBUTTONUP` to top-level windows; Minesweeper needs the
+  button-up message to complete a press, and the right button for flags.
 
 ### Test harness
 
@@ -155,6 +182,10 @@ Unicorn (`tools/run_unicorn.py`):
 * 24 slices are run; after slice 4 the scripted clicks from `CLICKS` are
   injected by writing `mouse_x/mouse_y/mouse_buttons` and calling
   `gui_input_pump()`, each followed by a few more slices so the app can react.
+  The third field is the button mask (`1` = left, `2` = right).
+* `get_tick_count()` advances 10 ms per slice and `gui_check_timers()` is
+  called each slice, so `SetTimer`/`WM_TIMER` work in the harness (winmine's
+  clock LED counts).
 * the 640x480 framebuffer is dumped to `build/test/framebuffer.bin` and
   `build/test/screen.ppm`.
 * `gui_headless = 1` makes `gui_message_box()` draw once and return the default
@@ -163,6 +194,14 @@ Unicorn (`tools/run_unicorn.py`):
 Example: `APP=mines.exe CLICKS="322,210,1" /tmp/venv/bin/python tools/run_unicorn.py`
 runs Minesweeper and left-clicks the first cell, producing
 `docs/screenshots/minesweeper-playing.png`.
+
+The real Windows binary is exercised the same way:
+`APP=winmine.exe CLICKS="104,165,1" /tmp/venv/bin/python tools/run_unicorn.py`
+boots the OS, loads `winmine.exe`, clicks a cell and reveals the board
+(`docs/screenshots/winmine.png`); adding `;232,181,2` right-clicks a covered
+cell and plants a flag.  `tools/run_unicorn.py` slices the FAT12 region out of
+`build/os.img` using the kernel sector count stored at LBA 9, so it always
+matches the image the Makefile produced.
 
 ## Known bugs fixed during bring-up (for reference)
 
@@ -178,4 +217,8 @@ runs Minesweeper and left-clicks the first cell, producing
 | Infinite loop on JNE | `cond()` ignored the condition-code inversion bit |
 | App crashed when wndproc was called | GUI called app code natively → `pe_call_proc()` nested interpreter entry |
 | Controls painted at (0,0) | GDI DC had no client origin → `gdi_state_t.org_x/org_y` |
+| mines.exe called random APIs with shifted arguments | `APIS` was no longer grouped by DLL, so `elf2pe.py`'s per-DLL IAT arrays overwrote each other → `gen.py` groups by DLL |
+| winmine revealed no cell on click | `gui_input_pump()` only sent `WM_LBUTTONUP` to child controls, never to top-level windows → button-up is now delivered to the window under the cursor |
+| winmine sprite tiles garbled | `SetDIBitsToDevice` indexed scanlines from the sheet height instead of `StartScan`/`cLines` |
+| winmine tiles monochrome | `GetPrivateProfileIntW("Color")` missed because defaults were never seeded → `reg_seed_defaults()` in `pe_load()` |
 | Window closed but app never exited | `GetMessageA(0,0,0)` didn't match `WM_QUIT` → `msg_peek` treats `min==0&&max==0` as "all messages" |

@@ -10,6 +10,7 @@
 #include "fs.h"
 #include "thread.h"
 #include "serial.h"
+#include "pe.h"
 
 typedef struct { s32 left, top, right, bottom; } RECT;
 typedef struct { s32 x, y; } POINT;
@@ -187,8 +188,19 @@ u32 WINAPI win32_SetFilePointer(void *h, s32 dist, s32 *hi, u32 method)
     return f->pos;
 }
 
-void *WINAPI win32_GetModuleHandleA(const char *name) { return (void*)0x400000; }
-void *WINAPI win32_LoadLibraryA(const char *name) { return (void*)0x400000; }
+void *WINAPI win32_GetModuleHandleA(const char *name)
+{
+    /* The CRT validates the module header of the running image (MZ/PE), so
+     * a NULL module means the app's own image base. */
+    if (!name) return (void*)pe_image_base();
+    return (void*)0x400000;
+}
+void *WINAPI win32_LoadLibraryA(const char *name)
+{
+    /* No DLLs exist: hand back a non-null handle so callers can fail softly. */
+    (void)name;
+    return (void*)0x400000;
+}
 void *WINAPI win32_GetProcAddress(void *mod, const char *name)
 {
     extern u32 win32_find_export(const char *name);
@@ -233,16 +245,7 @@ u32 WINAPI win32_SetBkColor(void *hdc, u32 color) { gdi_state_t *s = gdi_state()
 u32 WINAPI win32_SetBkMode(void *hdc, int mode) { gdi_state_t *s = gdi_state(); int o = s->bk_mode; s->bk_mode = mode; return (u32)o; }
 void *WINAPI win32_CreateSolidBrush(u32 color) { return (void*)(color | 0x02000000u); }
 void *WINAPI win32_CreatePen(int style, int width, u32 color) { return (void*)(color | 0x04000000u); }
-u32 WINAPI win32_DeleteObject(void *obj) { return 1; }
 void *WINAPI win32_GetStockObject(int idx) { return (void*)(0x02000000u | 0xF0F0F0u); }
-void *WINAPI win32_SelectObject(void *hdc, void *obj)
-{
-    gdi_state_t *s = gdi_state();
-    u32 o = (u32)obj;
-    if ((o & 0x0F000000u) == 0x02000000u) s->brush_color = o & 0xFFFFFF;
-    else if ((o & 0x0F000000u) == 0x04000000u) s->pen_color = o & 0xFFFFFF;
-    return obj;
-}
 
 u32 WINAPI win32_FillRect(void *hdc, const RECT *r, void *brush)
 {
@@ -379,17 +382,7 @@ u32 WINAPI win32_DrawTextA(void *hdc, const char *text, int len, RECT *r, u32 fm
     return lines * 14;
 }
 
-void *WINAPI win32_BitBlt(void *dst, int x, int y, int w, int h, void *src, int sx, int sy, u32 rop)
-{
-    (void)dst; (void)src; (void)rop;
-    for (int j = 0; j < h; j++)
-        for (int i = 0; i < w; i++)
-            gpx(x+i, y+j, video_getpixel((u32)(sx+i), (u32)(sy+j)));
-    return (void*)1;
-}
 
-void *WINAPI win32_CreateCompatibleDC(void *hdc) { return (void*)0x5555; }
-u32 WINAPI win32_DeleteDC(void *hdc) { return 1; }
 void *WINAPI win32_CreateBitmap(int w, int h, u32 planes, u32 bpp, const void *bits)
 {
     u32 *buf = (u32*)heap_alloc(w * h * 4);
@@ -433,26 +426,42 @@ static u32 register_class(u32 proc)
     return nclasses;
 }
 
+/* shared registration used by both the ANSI and Unicode entry points */
+u32 win32_register_class_impl(u32 proc, const char *name)
+{
+    /* re-registering the same class name just updates its window procedure */
+    for (int i = 0; i < nclasses; i++)
+        if (name && !strcmp(class_names[i], name)) {
+            class_procs[i] = proc;
+            return (u32)(i + 1);
+        }
+    if (nclasses >= 64) return 0;
+    class_procs[nclasses] = proc;
+    strncpy(class_names[nclasses], name ? name : "", 31);
+    class_names[nclasses][31] = 0;
+    nclasses++;
+    return (u32)nclasses;
+}
+
+const char *win32_class_name_for_atom(u32 atom)
+{
+    if (atom >= 1 && (int)atom <= nclasses) return class_names[atom - 1];
+    return 0;
+}
+
 u32 WINAPI win32_RegisterClassA(const void *wc)
 {
     /* WNDCLASSA: +4 lpfnWndProc, +36 lpszClassName */
     const char *name = *(const char*const*)((const u8*)wc + 36);
     u32 proc = *(const u32*)((const u8*)wc + 4);
-    if (nclasses >= 64) return 0;
-    class_procs[nclasses] = proc;
-    strncpy(class_names[nclasses], name ? name : "", 31);
-    nclasses++;
-    return nclasses;
+    return win32_register_class_impl(proc, name);
 }
 u32 WINAPI win32_RegisterClassExA(const void *wc)
 {
+    /* WNDCLASSEXA: +8 lpfnWndProc, +40 lpszClassName */
     const char *name = *(const char*const*)((const u8*)wc + 40);
     u32 proc = *(const u32*)((const u8*)wc + 8);
-    if (nclasses >= 64) return 0;
-    class_procs[nclasses] = proc;
-    strncpy(class_names[nclasses], name ? name : "", 31);
-    nclasses++;
-    return nclasses;
+    return win32_register_class_impl(proc, name);
 }
 
 static u32 class_proc_for(const char *cls)
@@ -662,13 +671,20 @@ u32 WINAPI win32_GetAsyncKeyState(int vk)
 u32 WINAPI win32_GetSystemMetrics(int idx)
 {
     switch (idx) {
-    case 0: return v_width;
-    case 1: return v_height;
-    case 4: return 22;
-    case 5: case 6: return 3;
-    case 11: case 12: return 32;
+    case 0: case 76: case 78: return v_width;     /* CXSCREEN / XVIRTUALSCREEN */
+    case 1: case 77: case 79: return v_height - 30; /* CYSCREEN / YVIRTUALSCREEN (minus taskbar) */
+    case 2: return 17;                            /* SM_CXVSCROLL */
+    case 3: return 17;                            /* SM_CYHSCROLL */
+    case 4: return 22;                            /* SM_CYCAPTION */
+    case 5: case 6: return 3;                     /* SM_CXBORDER / CYBORDER */
+    case 11: case 12: return 32;                  /* SM_CXICON / CYICON */
+    case 32: case 33: return 3;                   /* SM_CXFRAME / CYFRAME */
+    case 45: case 46: return 16;                  /* SM_CXMINTRACK */
+    case 49: case 50: return 16;                  /* SM_CXSMICON / CYSMICON */
+    case 80: return 1;                            /* SM_CMONITORS */
+    case 43: return 0;                            /* SM_SWAPBUTTON */
     }
-    return 16;
+    return 0;
 }
 static void dc_set_origin(window_t *w)
 {
@@ -807,6 +823,13 @@ u32 win32_find_export(const char *name)
     for (int i = 0; i < winapi_export_count; i++)
         if (!strcmp(winapi_exports[i].name, name)) return (u32)winapi_exports[i].fn;
     return 0;
+}
+
+/* Stand-in for imports that no DLL provides: report loudly and return 0 so
+ * the app still runs far enough to tell us what it wanted. */
+void WINAPI win32_unimplemented(void)
+{
+    serial_puts("[api] call to an unimplemented import\n");
 }
 
 u32 win32_find_export_dll(const char *dll, const char *name)

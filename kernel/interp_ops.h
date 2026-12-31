@@ -8,11 +8,20 @@ enum { R_EAX, R_ECX, R_EDX, R_EBX, R_ESP, R_EBP, R_ESI, R_EDI };
 #define APP_BASE 0x02000000u
 static u8 *g_app_img = 0;
 static u32 g_app_size = 0;
+static u32 g_app_base = APP_BASE;   /* where the current image runs */
+
+/* Thread Environment Block of the running app.  The CRT reads fs:[0] (SEH
+ * chain) and fs:[0x18] (self pointer) during startup; the kernel is flat, so
+ * fs-relative accesses are redirected to this scratch page instead. */
+static u32 g_fs_base = 0;
+static inline u32 teb_addr(u32 off) { return g_fs_base ? g_fs_base + off : off; }
 
 static inline u32 xlat(u32 va)
 {
-    if (va >= APP_BASE && va < APP_BASE + g_app_size)
-        return (u32)(g_app_img + (va - APP_BASE));
+    /* Only translate when the image did not land at its preferred base.
+     * When g_app_img == (u8*)g_app_base the translation is the identity. */
+    if (va >= g_app_base && va < g_app_base + g_app_size)
+        return (u32)(g_app_img + (va - g_app_base));
     return va;
 }
 static inline u8  m8(u32 a)  { return *(u8*)xlat(a); }
@@ -36,7 +45,7 @@ static inline u32 rm(u32 a, int sz)
 
 /* operand size state */
 static int opsz = 4;        /* 2 if 0x66 prefix */
-static int seg_over = 0;
+static int seg_over = 0;    /* 0=none, 1=FS, 2=GS, 3=other */
 
 static u32 getr(int r)
 {
@@ -81,7 +90,7 @@ static int modrm_addr(u32 *addr, int *reg_out, int *is_mem)
     }
     if (mod == 1) a += (s32)(s8)m8(g_vm.eip++);
     else if (mod == 2) { a += m32(g_vm.eip); g_vm.eip += 4; }
-    (void)seg_over;
+    if (seg_over == 1) a = teb_addr(a);            /* fs:[off] -> TEB page */
     *addr = a;
     return rm;
 }
@@ -238,7 +247,9 @@ static void step_instruction(struct vmctx *vm)
 again:
     op = m8(g_vm.eip++);
     if (op == 0x66) { opsz = 2; goto again; }
-    if (op == 0x2E || op == 0x36 || op == 0x3E || op == 0x26 || op == 0x64 || op == 0x65) { seg_over = 1; goto again; }
+    if (op == 0x64) { seg_over = 1; goto again; }   /* fs: */
+    if (op == 0x65) { seg_over = 2; goto again; }   /* gs: */
+    if (op == 0x2E || op == 0x36 || op == 0x3E || op == 0x26) { seg_over = 3; goto again; }
     if (op == 0xF0) { goto again; } /* lock prefix */
 
     int sz = opsz;
