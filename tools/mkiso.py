@@ -33,11 +33,12 @@ def main():
     floppy = open(img_path, 'rb').read()
     floppy_sectors = (len(floppy) + SECTOR - 1) // SECTOR
 
-    boot_catalog_lba = 18
-    boot_image_lba = 19
-    pvd_lba = 16
-    term_lba = 17
-    root_lba = 20
+    pvd_lba = 16            # Primary Volume Descriptor
+    brvd_lba = 17           # Boot Record Volume Descriptor (El Torito)
+    term_lba = 18           # Volume Descriptor Set Terminator
+    boot_catalog_lba = 19   # Boot Catalog
+    root_lba = 20           # root directory
+    boot_image_lba = 21     # 1.44MB floppy-emulation boot image
     total = boot_image_lba + floppy_sectors
     # pad to full sectors
     iso = bytearray(total * SECTOR)
@@ -107,11 +108,11 @@ def main():
     cat[e+2] = 0; cat[e+3] = 0
     cat[e+4] = 0; cat[e+5] = 0
     struct.pack_into('<H', cat, e + 6, 1)   # sectors to load (1 for emulation)
-    struct.pack_into('<I', cat, e + 8, 21)  # load RBA (LBA of boot image)
-    iso[19*SECTOR:20*SECTOR] = cat
+    struct.pack_into('<I', cat, e + 8, boot_image_lba)  # load RBA
+    iso[boot_catalog_lba*SECTOR:(boot_catalog_lba+1)*SECTOR] = cat
 
     # ---- boot image (floppy) at LBA 21 ----
-    iso[21*SECTOR:21*SECTOR+len(floppy)] = floppy
+    iso[boot_image_lba*SECTOR:boot_image_lba*SECTOR+len(floppy)] = floppy
 
     # ---- root directory at LBA 20 ----
     rootlba = 20
@@ -120,7 +121,7 @@ def main():
     rd1 = dir_record(b'\1', rootlba, SECTOR, 2, name_bytes=b'\1')
     root[0:len(rd)] = rd
     root[len(rd):len(rd)+len(rd1)] = rd1
-    iso[20*SECTOR:21*SECTOR] = root
+    iso[root_lba*SECTOR:(root_lba+1)*SECTOR] = root
 
     # fix PVD root dir record extent (it was created before final layout)
     pvd[156:190] = dir_record(b'\0', rootlba, SECTOR, 2, name_bytes=b'\0')
@@ -131,7 +132,8 @@ def main():
     assert len(iso) % SECTOR == 0, len(iso)
     assert len(pvd) == SECTOR and len(brvd) == SECTOR and len(cat) == SECTOR
     open(out_path, 'wb').write(iso)
-    print('mkiso: %s (%d bytes, %d sectors, boot image at LBA 21)' % (out_path, len(iso), len(iso)//SECTOR))
+    print('mkiso: %s (%d bytes, %d sectors, catalog LBA %d, boot image at LBA %d)' % (
+        out_path, len(iso), len(iso)//SECTOR, boot_catalog_lba, boot_image_lba))
 
 if __name__ == '__main__':
     main()

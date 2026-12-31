@@ -108,8 +108,9 @@ $(BUILD)/os.img: $(BUILD)/boot1.bin $(BUILD)/boot2.bin $(BUILD)/kernel.bin $(BUI
 	$(PY) tools/mkimage.py $(BUILD)
 
 # ---------------- ISO ----------------
-$(BUILD)/os.iso: $(BUILD)/os.img
+$(BUILD)/os.iso: $(BUILD)/os.img tools/mkiso.py tools/verify_iso.py
 	$(PY) tools/mkiso.py $(BUILD)/os.img $@
+	$(PY) tools/verify_iso.py $@
 
 image: $(BUILD)/os.img
 iso: $(BUILD)/os.iso

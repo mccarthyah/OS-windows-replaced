@@ -25,7 +25,9 @@ jobs:
       - name: Build floppy + ISO images
         run: |
           make
+          python3 tools/verify_iso.py build/os.iso
           ls -l build/os.img build/os.iso
+          sha256sum build/os.img build/os.iso
 
       - name: Smoke test in Unicorn (headless)
         run: |
