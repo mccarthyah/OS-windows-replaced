@@ -21,7 +21,9 @@ KOBJS   := $(BUILD)/entry.o $(BUILD)/isr.o $(BUILD)/switch.o \
 APPS    := $(BUILD)/notepad.exe $(BUILD)/mines.exe $(BUILD)/winmine.exe
 ROOTFS  := $(BUILD)/rootfs
 
-.PHONY: all clean gen apps kernel image iso run
+.PHONY: all clean gen apps kernel image iso run test screenshots
+
+TESTPY ?= /tmp/venv/bin/python
 
 all: $(BUILD)/os.img $(BUILD)/os.iso
 
@@ -114,6 +116,16 @@ iso: $(BUILD)/os.iso
 
 run: $(BUILD)/os.img
 	qemu-system-i386 -drive format=raw,file=$(BUILD)/os.img,if=floppy -boot a
+
+# Headless regression run: boot the kernel in Unicorn and drive the apps.
+# Needs the Unicorn Python package (see README): TESTPY, default /tmp/venv/bin/python.
+test: $(BUILD)/os.img
+	python3 tools/gen.py
+	sh tools/build_test.sh
+	APP=notepad.exe EMU_TIMEOUT=25 $(TESTPY) tools/run_unicorn.py | grep -q "pe_run_file -> 1"
+	APP=mines.exe CLICKS="322,210,1" EMU_TIMEOUT=25 $(TESTPY) tools/run_unicorn.py | grep -q "app done, active=1"
+	APP=winmine.exe CLICKS="104,165,1;232,181,2" EMU_TIMEOUT=25 $(TESTPY) tools/run_unicorn.py | grep -q "app done, active=1"
+	@echo "test: all apps booted and responded"
 
 clean:
 	rm -rf $(BUILD)
