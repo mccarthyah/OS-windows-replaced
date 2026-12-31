@@ -124,11 +124,13 @@ s64 __moddi3(s64 a, s64 b) { s64 r; __divmoddi4(a, b, &r); return r; }
 void test_main(void)
 {
     serial_puts("== harness start ==\n");
-    /* bootinfo block is pre-filled by the test driver at 0x8000 */
-    struct bootinfo *bi = (struct bootinfo*)0x8000;
+    /* bootinfo block is pre-filled by the test driver at 0x600 */
+    struct bootinfo *bi = (struct bootinfo*)0x600;
     video_init(bi);
     serial_puts("video ok\n");
-    heap_init(0x300000, 0x7E0000);
+    { extern char __bss_end[];   /* heap must not overlap the harness BSS */
+      u32 hs = ((u32)__bss_end + 0xFFFu) & ~0xFFFu;
+      heap_init(hs, 0x7E0000); }
     fs_init();
     serial_puts("fs ok: ");
     serial_printf("%d files\n", fs_count());

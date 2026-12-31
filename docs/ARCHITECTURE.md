@@ -13,7 +13,7 @@ BIOS
          ├─ LBA 9 header  → {u32 'KRNL', u32 sectors}
          ├─ LBA 10..      → kernel copied to 0x100000 via a 64 KB bounce at 0x10000
          ├─ LBA 10+N..2879 → FAT12 region copied to 0x800000 (ramdisk)
-         └─ protected mode (flat GDT) → jmp 0x100000 (EBX = bootinfo @ 0x8000)
+         └─ protected mode (flat GDT) → jmp 0x100000 (EBX = bootinfo @ 0x600)
 ```
 
 `tools/mkimage.py` assembles the 1.44 MB floppy: boot sector, stage 2, kernel
@@ -176,7 +176,7 @@ The interpreter is not limited to the bundled apps.  `google_drive/winmine.exe`
 `interp.c` and `winapi_exports.c` into a freestanding ELF loaded at 0x10000 by
 Unicorn (`tools/run_unicorn.py`):
 
-* bootinfo is synthesised at 0x8000 (640x480x32, LFB at 0x01000000), ramdisk at
+* bootinfo is synthesised at 0x600 (640x480x32, LFB at 0x01000000), ramdisk at
   0x800000 (FAT12 region sliced out of `build/os.img` at `10 + kernel_sectors`),
   stack at 0x5F0000 (above the kernel `.bss`).
 * 24 slices are run; after slice 4 the scripted clicks from `CLICKS` are

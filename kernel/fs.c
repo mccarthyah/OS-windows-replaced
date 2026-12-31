@@ -116,8 +116,8 @@ void fs_init(void)
     rd_base = (u8*)0x800000;   /* ramdisk is always loaded at 8MB by stage 2 */
     rd_bytes = 2880 * 512;
     if (bi->magic == 0x4F42574F) {
-        u32 rb = *(u32*)(0x8000 + 808);
-        u32 rs = *(u32*)(0x8000 + 812);
+        u32 rb = *(u32*)((u8*)bi + 808);
+        u32 rs = *(u32*)((u8*)bi + 812);
         if (rb) { rd_base = (u8*)rb; if (rs) rd_bytes = rs; }
     }
     serial_printf("[fs] ramdisk at %x size %d\n", (u32)rd_base, rd_bytes);

@@ -14,7 +14,7 @@ typedef u32 uintptr_t;
 #define TRUE 1
 #define FALSE 0
 
-/* Bootinfo handed over by stage2 at physical 0x8000 */
+/* Bootinfo handed over by stage2 at physical 0x600 (EBX points at it) */
 struct e820_entry { u64 base; u64 len; u32 type; u32 pad; };
 struct bootinfo {
     u32 magic;

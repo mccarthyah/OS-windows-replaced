@@ -104,8 +104,9 @@ $(BUILD)/files.fat: $(APPS) $(BUILD)/kernel.bin tools/mkfat12.py | $(BUILD)
 	printf 'Welcome to OS-windows-replaced!\r\n\r\nThis OS boots on x86 VMs and runs Win32-style apps.\r\nBuilt-in apps: notepad.exe and mines.exe (Minesweeper), plus the real\r\nWindows XP winmine.exe binary loaded as-is by the PE loader.\r\n\r\nDouble-click the desktop icons or use the Start menu.\r\n' > $(ROOTFS)/readme.txt
 	$(PY) tools/mkfat12.py $(ROOTFS) $(BUILD)/fs_region.bin $(FAT_SECTORS)
 
-$(BUILD)/os.img: $(BUILD)/boot1.bin $(BUILD)/boot2.bin $(BUILD)/kernel.bin $(BUILD)/files.fat
+$(BUILD)/os.img: $(BUILD)/boot1.bin $(BUILD)/boot2.bin $(BUILD)/kernel.bin $(BUILD)/files.fat tools/verify_boot.py
 	$(PY) tools/mkimage.py $(BUILD)
+	$(PY) tools/verify_boot.py
 
 # ---------------- ISO ----------------
 $(BUILD)/os.iso: $(BUILD)/os.img tools/mkiso.py tools/verify_iso.py
@@ -121,6 +122,7 @@ run: $(BUILD)/os.img
 # Headless regression run: boot the kernel in Unicorn and drive the apps.
 # Needs the Unicorn Python package (see README): TESTPY, default /tmp/venv/bin/python.
 test: $(BUILD)/os.img
+	$(PY) tools/verify_boot.py
 	python3 tools/gen.py
 	sh tools/build_test.sh
 	APP=notepad.exe EMU_TIMEOUT=25 $(TESTPY) tools/run_unicorn.py | grep -q "pe_run_file -> 1"

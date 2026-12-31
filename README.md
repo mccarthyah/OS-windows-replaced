@@ -183,15 +183,19 @@ tools/            build-time generators and image builders (all Python):
 | 10..10+N-1 | kernel image (loaded at `0x100000`) |
 | 10+N..2879 | FAT12 filesystem (copied to the ramdisk at `0x800000`) |
 
-`bootinfo` is filled in by stage 2 at physical `0x8000` (magic `0x4F42574F`,
-framebuffer info, e820 map, kernel/ramdisk locations).
+`bootinfo` is filled in by stage 2 at physical `0x600` (magic `0x4F42574F`,
+framebuffer info, e820 map, kernel/ramdisk locations) and handed to the kernel
+in `EBX`. It deliberately does **not** live at `0x8000`: that is where stage 2
+itself is loaded from LBA 1..8, so filling it in there overwrote the code that
+was doing the filling. `tools/verify_boot.py` asserts the non-overlap (plus the
+VBE mode/offset contract and the heap-vs-BSS boundary) on every `make`.
 
 ### Memory map
 
 | Range | Use |
 |---|---|
-| `0x00100000` | kernel image |
-| `0x00300000`–`0x00800000` | kernel heap (apps' stacks, GDI buffers, files) |
+| `0x00100000` | kernel image (BSS ends ~`0x443f20`) |
+| `__bss_end`–`0x00800000` | kernel heap (apps' stacks, GDI buffers, files) |
 | `0x00800000` | FAT12 ramdisk (1.44 MB) |
 | `0x02000000` | app image loaded at its preferred PE base |
 | `0x01000000` | linear framebuffer (mapped by the BIOS/VBE) |

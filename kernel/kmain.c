@@ -86,7 +86,15 @@ void kmain(struct bootinfo *bi)
     con_printf("video: %dx%d %dbpp pitch=%d lfb=%p\n", bi->width, bi->height, bi->bpp, bi->pitch, bi->lfb_phys);
     con_printf("e820 entries: %d\n", bi->e820_count);
 
-    heap_init(0x300000, 0x800000);   /* kernel heap: 3MB .. 8MB (ramdisk at 8MB, apps at 16MB+) */
+    /* Heap starts AFTER the kernel's own BSS.  It used to start at 3MB,
+     * but __bss_end is ~4.4MB (the 3MB video backbuffer plus the IDT, file
+     * table, queues and window pool all live in BSS) - allocating there
+     * overwrote the kernel's own data.  The ramdisk is loaded at 8MB. */
+    {
+        extern char __bss_end[];
+        u32 hs = ((u32)__bss_end + 0xFFFu) & ~0xFFFu;
+        heap_init(hs, 0x800000);
+    }
 
     idt_init();
     con_printf("idt/pic/pit ready\n");

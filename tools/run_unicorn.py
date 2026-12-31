@@ -18,7 +18,7 @@ def main():
     fs = img[fs_lba*512:fs_lba*512+fs_sectors*512]
     print('fs starts at LBA', fs_lba)
     mu = Uc(UC_ARCH_X86, UC_MODE_32)
-    mu.mem_map(0x00000000, 0x100000)        # 0..1MB: bootinfo at 0x8000 (harness code at 0x10000)
+    mu.mem_map(0x00000000, 0x100000)        # 0..1MB: bootinfo at 0x600 (harness code at 0x10000)
     mu.mem_map(0x00100000, 0x00600000)      # 1MB..7MB: heap (3MB..8MB used)
     mu.mem_map(0x00800000, 0x00200000)      # ramdisk at 8MB (2MB region)
     mu.mem_map(0x01000000, 0x01000000)      # 16MB..32MB: app images (winmine loads at its preferred 0x01000000)
@@ -31,8 +31,8 @@ def main():
     mu.mem_write(0x00800000, fs)
     FB = 0x04000000
     bi = struct.pack('<IIIIIIII', 0x4F42574F, 0x115, FB, 640, 480, 32, 2560, 0)
-    mu.mem_write(0x8000, bi)
-    mu.mem_write(0x8000 + 808, struct.pack('<II', 0x00800000, len(fs)))
+    mu.mem_write(0x600, bi)
+    mu.mem_write(0x600 + 808, struct.pack('<II', 0x00800000, len(fs)))
     # test script from environment
     app = os.environ.get('APP', 'notepad.exe').encode()
     if app == b'-': app = b''
