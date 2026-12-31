@@ -125,5 +125,61 @@ def main():
             chk('kernel heap is derived from __bss_end', '__bss_end' in kmain)
     return 1 if errs else 0
 
+def check_push_pop(src_path):
+    """Every routine must pop exactly what it pushes, in reverse order.
+
+    The hang on the second real-firmware boot was a mismatched pop in
+    print16: it pushed ax, ds, bx, si and popped ds, si, bx, ax, which left
+    DS = the message address.  do_vbe then read the VBE mode list through the
+    wrong DS and looped forever without printing anything.
+    """
+    lines = open(src_path).read().splitlines()
+    funcs, cur, name = {}, [], None
+    for ln in lines:
+        if re.match(r'^[A-Za-z_][A-Za-z0-9_]*:\s*(/\*.*)?$', ln):
+            if name:
+                funcs[name] = cur
+            name = ln.split(':')[0]
+            cur = []
+        elif name:
+            cur.append(ln)
+    if name:
+        funcs[name] = cur
+
+    bad = []
+    for fname, body in funcs.items():
+        stack = []
+        for ln in body:
+            code = re.sub(r'/\*.*?\*/', '', ln).split(';')[0]
+            m = re.match(r'\s*(pushw|pushl|push|pushf|pusha)\b\s*(.*)', code)
+            if m:
+                op = m.group(2).strip()
+                if m.group(1) in ('pushf', 'pusha'):
+                    op = m.group(1)
+                if op:
+                    stack.append(op)
+                continue
+            m = re.match(r'\s*(popw|popl|pop|popf|popa)\b\s*(.*)', code)
+            if m:
+                op = m.group(2).strip()
+                if m.group(1) in ('popf', 'popa'):
+                    op = m.group(1).replace('pop', 'push')
+                if not stack:
+                    bad.append('%s: pop %s with nothing pushed' % (fname, op))
+                elif stack[-1] != op:
+                    bad.append('%s: pop %s but top of stack is %s' % (fname, op, stack[-1]))
+                else:
+                    stack.pop()
+        if stack:
+            bad.append('%s: %d value(s) left on the stack (%s)'
+                       % (fname, len(stack), ', '.join(stack)))
+    return bad
+
+
+
+
 if __name__ == '__main__':
-    sys.exit(main())
+    rc = main()
+    _pp = check_push_pop(os.path.join(ROOT, 'boot/boot2.S'))
+    chk('stage 2 push/pop pairs are balanced', not _pp, '; '.join(_pp[:3]))
+    sys.exit(1 if (errs or rc) else 0)

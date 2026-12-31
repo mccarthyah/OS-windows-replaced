@@ -84,15 +84,17 @@ print16:
     int $0x10
     jmp 1b
 2:
-    popw %ds
     popw %si
     popw %bx
+    popw %ds
     popw %ax
     ret
 
 /* ------------------------------------------------------------------ */
 /* E820 memory map                                                    */
 do_e820:
+    xorw %ax, %ax
+    movw %ax, %ds
     movl $0, BOOTINFO+28
     xorl %ebx, %ebx
 .e820_loop:
@@ -136,6 +138,8 @@ mode_list:
     .word 0xFFFF
 
 do_vbe:
+    xorw %ax, %ax
+    movw %ax, %ds
     /* get controller info (we only need the BIOS to be happy) */
     xorw %ax, %ax
     movw %ax, %es
@@ -217,6 +221,8 @@ do_vbe:
 /*   +32 BIOS CS     +40 BIOS SS                                       */
 /* ------------------------------------------------------------------ */
 copy_chunk:
+    xorw %ax, %ax
+    movw %ax, %ds
     pushw %es
     pushw %si
     pushw %bx
@@ -269,6 +275,9 @@ copy_gdt:
 /* We read via BIOS extended read into a 32KB bounce buffer at        */
 /* 0x10000 and copy (in chunks of <=64KB) to 0x100000 with ES:DI.     */
 load_kernel:
+    xorw %ax, %ax
+    movw %ax, %ds
+    movw %ax, %es
     /* read kernel header (sector 9) */
     movb $16, 0x5000
     movb $0, 0x5001
@@ -400,6 +409,8 @@ load_kernel:
 
 /* ------------------------------------------------------------------ */
 do_reboot_to_pm:
+    xorw %ax, %ax
+    movw %ax, %ds
     cli
     lgdt gdt_desc
     movl %cr0, %eax
