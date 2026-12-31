@@ -131,7 +131,8 @@ test: $(BUILD)/os.img
 	# The real kernel binary, driven like the VM: launch winmine twice - the
 	# second launch used to find the GDI memory-DC pool exhausted and paint an
 	# empty playfield - and check the board is on screen.
-	STOP_LOOP=60 LAUNCH_SEQ=winmine,winmine EMU_TIMEOUT=200 $(TESTPY) tools/run_kernel.py | grep -q "^loops: 60"
+	STOP_LOOP=60 LAUNCH_SEQ=winmine,winmine EMU_TIMEOUT=200 $(TESTPY) tools/run_kernel.py > build/kernel_run.log
+	grep -q "^loops: 60" build/kernel_run.log
 	$(TESTPY) tools/check_board.py build/kernel_screen.ppm
 	@echo "test: all apps booted and responded"
 
