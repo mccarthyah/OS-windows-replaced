@@ -103,6 +103,15 @@ def main():
     chk('no raw 16-bit ES:DI copy to copy_dst remains',
         'movw %ax, %di\n    andw $0x000F, %di' not in src)
 
+    # --- no INT 13h AH=0x42 (extended read) on the emulated floppy ---
+    # SeaBIOS handle_13() rejects ah > 0x16 for the El Torito floppy-emulated
+    # drive ("Only old-style commands supported" -> disk_13XX -> CF=1), so an
+    # extended read fails outright on a CD-ROM boot.
+    code_only = re.sub(r'/\*.*?\*/', '', src, flags=re.S)   # ignore comments
+    no42 = re.search(r'movb\s+\$0x42,\s*%ah', code_only) is None
+    chk('stage 2 uses CHS INT 13h reads, not AH=0x42 extended reads', no42)
+    chk('stage 2 has a CHS read helper', re.search(r'^read_sectors:', src, re.M) is not None)
+
     # --- the protected-mode handoff must jump to an immediate, not load one ---
     chk('pm_entry jumps to 0x100000 as an immediate',
         re.search(r'movl\s+\$0x100000,\s*%eax', src) is not None and

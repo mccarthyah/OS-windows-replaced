@@ -270,27 +270,107 @@ copy_gdt:
     .quad 0x0000000000000000    /* +32 CS (filled in by the BIOS) */
     .quad 0x0000000000000000    /* +40 SS (filled in by the BIOS) */
 
+
+/* ------------------------------------------------------------------ */
+/* read_sectors: read %ax sectors from LBA in cur_lba into 0x1000:0000  */
+/* using OLD-STYLE INT 13h AH=02h (CHS).                                */
+/*                                                                      */
+/* CHS is required, not a nicety: SeaBIOS's handle_13() for the El      */
+/* Torito floppy-emulated drive refuses anything above ah=0x16          */
+/* ("Only old-style commands supported" -> disk_13XX -> CF=1), so an    */
+/* AH=0x42 extended read fails outright on a CD-ROM boot.               */
+/*                                                                      */
+/* Geometry of the 1.44MB floppy emulation: 80 cylinders, 2 heads,      */
+/* 18 sectors/track (cdrom.c sets cdemu media 2 -> 18 spt).  The read   */
+/* is clamped to the end of the current track so a single call never    */
+/* crosses one.                                                         */
+/*                                                                      */
+/* In:  %ax = sectors to read (1..64)                                   */
+/* Out: %ax = sectors actually read, 0x5002 = same, CF set on failure   */
+/* Clobbers: ax, bx, cx, dx, si                                         */
+/* ------------------------------------------------------------------ */
+read_sectors:
+    xorw %dx, %dx
+    movw %dx, %ds
+    movw %dx, %es
+    pushw %ax                   /* requested count */
+    movl cur_lba, %eax
+    xorl %edx, %edx
+    movl $18, %ebx
+    divl %ebx                   /* eax = track, edx = sector-in-track */
+    movw %dx, %si               /* 0-based sector within the track */
+    xorl %edx, %edx
+    movl $2, %ebx
+    divl %ebx                   /* eax = cylinder, edx = head */
+    movl %eax, %ebx             /* cylinder */
+    popw %ax                    /* requested count */
+    /* clamp the count to the sectors left in this track */
+    pushw %si
+    movw $18, %cx
+    subw %si, %cx               /* sectors remaining in this track */
+    cmpw %cx, %ax
+    jbe 1f
+    movw %cx, %ax
+1:
+    popw %si
+    movw %ax, 0x5002            /* final count */
+    /* CX = cyl<<8 | sector(1-based); with cyl < 256 the high 2 bits are 0 */
+    movw %bx, %cx
+    shlw $8, %cx
+    movw %si, %bx
+    incw %bx
+    orw %bx, %cx
+    /* DH = head (0/1) */
+    movw %dx, %bx
+    movb %bl, %dh
+    /* ES:BX = 0x1000:0000 bounce buffer */
+    movw $0x1000, %bx
+    movw %bx, %es
+    xorw %bx, %bx
+    movb (boot_drive), %dl
+    movb $0x02, %ah
+    int $0x13
+    pushfw
+    xorw %ax, %ax               /* a BIOS handler may leave DS != 0 */
+    movw %ax, %ds
+    movw %ax, %es
+    popfw
+    jc .rs_fail
+    movw 0x5002, %ax
+    clc
+    ret
+.rs_fail:
+    stc
+    ret
+
 /* ------------------------------------------------------------------ */
 /* Kernel load: sector 9 holds {u32 'KRNL', u32 sector_count}         */
-/* We read via BIOS extended read into a 32KB bounce buffer at        */
-/* 0x10000 and copy (in chunks of <=64KB) to 0x100000 with ES:DI.     */
+/* Sectors are read into a 32KB bounce buffer at 0x10000 with CHS      */
+/* INT 13h, then moved to 0x100000 by the INT 15h/AH=87h block move.   */
 load_kernel:
     xorw %ax, %ax
     movw %ax, %ds
     movw %ax, %es
-    /* read kernel header (sector 9) */
-    movb $16, 0x5000
-    movb $0, 0x5001
-    movw $1, 0x5002
-    movw $0x7E00, 0x5004
-    movw $0, 0x5006
-    movl $9, 0x5008
-    movl $0, 0x500C
-    movw $0x5000, %si
-    movb $0x42, %ah
-    movb (boot_drive), %dl
-    int $0x13
+    /* read kernel header (sector 9) with a CHS read */
+    movl $9, cur_lba
+    movw $1, %ax
+    call read_sectors
     jc .fail
+    /* the read landed in the 0x1000:0000 bounce buffer: copy the header
+     * sector up to 0x7E00 where the rest of the code expects it */
+    pushw %es
+    pushw %ds
+    movw $0x1000, %ax
+    movw %ax, %ds
+    xorw %si, %si
+    xorw %ax, %ax
+    movw %ax, %es
+    movw $0x7E00, %di
+    movw $256, %cx
+    cld
+    rep movsw
+    popw %ds
+    popw %es
     cmpl $0x4C4E524B, 0x7E00    /* 'KRNL' */
     jne .fail
     movl 0x7E04, %eax
@@ -309,16 +389,7 @@ load_kernel:
     jbe 1f
     movl $64, %eax
 1:
-    movw %ax, 0x5002            /* dap_count */
-    movw $0x1000, 0x5006        /* dap_seg */
-    movw $0, 0x5004             /* dap_off */
-    movl cur_lba, %ebx
-    movl %ebx, 0x5008
-    movl $0, 0x500C
-    movw $0x5000, %si
-    movb $0x42, %ah
-    movb (boot_drive), %dl
-    int $0x13
+    call read_sectors           /* CHS read into 0x1000:0000; 0x5002 = count */
     jc .fail
 
     /* copy dap_count*512 bytes from 0x1000:0000 to copy_dst.
@@ -327,12 +398,10 @@ load_kernel:
      * BIOS extended-memory block move INT 15h/AH=87h. */
     call copy_chunk
     movzwl 0x5002, %eax
-    shll $9, %eax
-    addl %eax, copy_dst
-    movl cur_lba, %ebx
-    movzwl 0x5002, %eax
-    addl %eax, %ebx
-    movl %ebx, cur_lba
+    movl %eax, %ebx
+    shll $9, %ebx
+    addl %ebx, copy_dst
+    addl %eax, cur_lba
     subl %eax, sectors_left
     jmp .chunk
 .done:
@@ -362,26 +431,14 @@ load_kernel:
     jbe 1f
     movl $64, %eax
 1:
-    movw %ax, 0x5002
-    movw $0x1000, 0x5006
-    movw $0, 0x5004
-    movl cur_lba, %ebx
-    movl %ebx, 0x5008
-    movl $0, 0x500C
-    movw $0x5000, %si
-    movb $0x42, %ah
-    movb (boot_drive), %dl
-    int $0x13
+    call read_sectors           /* CHS read into 0x1000:0000; 0x5002 = count */
     jc .rd_fail
     call copy_chunk
     movzwl 0x5002, %eax
-    shll $9, %eax
-    addl %eax, copy_dst
-    movl cur_lba, %ebx
-    movzwl 0x5002, %eax
-    addl %eax, %ebx
-    movl %ebx, cur_lba
-    movzwl 0x5002, %eax
+    movl %eax, %ebx
+    shll $9, %ebx
+    addl %ebx, copy_dst
+    addl %eax, cur_lba
     subl %eax, sectors_left
     jmp .rd_chunk
 .rd_done:
