@@ -57,6 +57,23 @@ Generated artifacts:
 | `build/mines.exe` | 13.8 KB | PE32 Win32 app (bundled in the image) |
 | `build/winmine.exe` | 117 KB | The real Windows XP Minesweeper (bundled in the image) |
 
+## Downloading the images without building
+
+CI builds the images on every push and publishes them as workflow artifacts:
+
+* go to **Actions -> build -> latest run -> Artifacts -> `os-images`**
+  (or use the badge link below), which contains `os.img` and `os.iso`.
+
+[![build](https://github.com/mccarthyah/OS-windows-replaced/actions/workflows/build.yml/badge.svg?branch=arena%2F3c3b63b1-os-windows-replaced)](https://github.com/mccarthyah/OS-windows-replaced/actions/workflows/build.yml)
+
+The `os-images` artifact is a zip holding the bootable floppy image and the
+El Torito ISO.  If you would rather have them attached directly to a release
+page, publish a release on GitHub (`Actions -> build` also has a `release`
+job): the same workflow re-builds the images and uploads them as release
+assets.
+
+To build them yourself instead, see [Building](#building).
+
 ## Running
 
 ```sh
@@ -161,8 +178,14 @@ APP=mines.exe CLICKS="322,210,1" /tmp/venv/bin/python tools/run_unicorn.py
 ```
 
 `APP` picks the exe to launch, `CLICKS` is a `;`-separated list of `x,y,button`
-clicks injected into the mouse driver, and `build/test/screen.ppm` is the
-resulting framebuffer (convert with Pillow to PNG).
+clicks injected into the mouse driver (button `1` = left, `2` = right), and
+`build/test/screen.ppm` is the resulting framebuffer (convert with Pillow to
+PNG).
+
+`make test` runs the whole regression headlessly (notepad, mines and the real
+winmine, asserting each starts and winmine responds to a click); it expects
+the test interpreter at `/tmp/venv/bin/python` unless you pass
+`TESTPY=/path/to/python`.
 
 ## API coverage
 
