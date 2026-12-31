@@ -1,0 +1,9 @@
+build/
+*.o
+*.bin
+*.img
+*.iso
+*.map
+*.ppm
+*.pyc
+__pycache__/

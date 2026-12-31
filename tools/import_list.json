@@ -1,0 +1,662 @@
+[
+ {
+  "index": 0,
+  "dll": "kernel32.dll",
+  "name": "ExitProcess",
+  "nargs": 1
+ },
+ {
+  "index": 1,
+  "dll": "kernel32.dll",
+  "name": "GetTickCount",
+  "nargs": 0
+ },
+ {
+  "index": 2,
+  "dll": "kernel32.dll",
+  "name": "Sleep",
+  "nargs": 1
+ },
+ {
+  "index": 3,
+  "dll": "kernel32.dll",
+  "name": "GetLastError",
+  "nargs": 0
+ },
+ {
+  "index": 4,
+  "dll": "kernel32.dll",
+  "name": "SetLastError",
+  "nargs": 1
+ },
+ {
+  "index": 5,
+  "dll": "kernel32.dll",
+  "name": "GetCommandLineA",
+  "nargs": 0
+ },
+ {
+  "index": 6,
+  "dll": "kernel32.dll",
+  "name": "lstrlenA",
+  "nargs": 1
+ },
+ {
+  "index": 7,
+  "dll": "kernel32.dll",
+  "name": "lstrcpyA",
+  "nargs": 2
+ },
+ {
+  "index": 8,
+  "dll": "kernel32.dll",
+  "name": "lstrcpynA",
+  "nargs": 3
+ },
+ {
+  "index": 9,
+  "dll": "kernel32.dll",
+  "name": "lstrcatA",
+  "nargs": 2
+ },
+ {
+  "index": 10,
+  "dll": "kernel32.dll",
+  "name": "lstrcmpA",
+  "nargs": 2
+ },
+ {
+  "index": 11,
+  "dll": "kernel32.dll",
+  "name": "lstrcmpiA",
+  "nargs": 2
+ },
+ {
+  "index": 12,
+  "dll": "kernel32.dll",
+  "name": "GlobalAlloc",
+  "nargs": 2
+ },
+ {
+  "index": 13,
+  "dll": "kernel32.dll",
+  "name": "GlobalFree",
+  "nargs": 1
+ },
+ {
+  "index": 14,
+  "dll": "kernel32.dll",
+  "name": "LocalAlloc",
+  "nargs": 2
+ },
+ {
+  "index": 15,
+  "dll": "kernel32.dll",
+  "name": "LocalFree",
+  "nargs": 1
+ },
+ {
+  "index": 16,
+  "dll": "kernel32.dll",
+  "name": "GetProcessHeap",
+  "nargs": 0
+ },
+ {
+  "index": 17,
+  "dll": "kernel32.dll",
+  "name": "HeapAlloc",
+  "nargs": 3
+ },
+ {
+  "index": 18,
+  "dll": "kernel32.dll",
+  "name": "HeapFree",
+  "nargs": 3
+ },
+ {
+  "index": 19,
+  "dll": "kernel32.dll",
+  "name": "HeapReAlloc",
+  "nargs": 4
+ },
+ {
+  "index": 20,
+  "dll": "kernel32.dll",
+  "name": "CreateFileA",
+  "nargs": 7
+ },
+ {
+  "index": 21,
+  "dll": "kernel32.dll",
+  "name": "ReadFile",
+  "nargs": 5
+ },
+ {
+  "index": 22,
+  "dll": "kernel32.dll",
+  "name": "WriteFile",
+  "nargs": 5
+ },
+ {
+  "index": 23,
+  "dll": "kernel32.dll",
+  "name": "CloseHandle",
+  "nargs": 1
+ },
+ {
+  "index": 24,
+  "dll": "kernel32.dll",
+  "name": "GetFileSize",
+  "nargs": 2
+ },
+ {
+  "index": 25,
+  "dll": "kernel32.dll",
+  "name": "SetFilePointer",
+  "nargs": 4
+ },
+ {
+  "index": 26,
+  "dll": "kernel32.dll",
+  "name": "GetModuleHandleA",
+  "nargs": 1
+ },
+ {
+  "index": 27,
+  "dll": "kernel32.dll",
+  "name": "LoadLibraryA",
+  "nargs": 1
+ },
+ {
+  "index": 28,
+  "dll": "kernel32.dll",
+  "name": "GetProcAddress",
+  "nargs": 2
+ },
+ {
+  "index": 29,
+  "dll": "kernel32.dll",
+  "name": "ExitThread",
+  "nargs": 1
+ },
+ {
+  "index": 30,
+  "dll": "kernel32.dll",
+  "name": "GetCurrentThreadId",
+  "nargs": 0
+ },
+ {
+  "index": 31,
+  "dll": "kernel32.dll",
+  "name": "GetCurrentProcessId",
+  "nargs": 0
+ },
+ {
+  "index": 32,
+  "dll": "kernel32.dll",
+  "name": "GetCurrentProcess",
+  "nargs": 0
+ },
+ {
+  "index": 33,
+  "dll": "kernel32.dll",
+  "name": "VirtualAlloc",
+  "nargs": 4
+ },
+ {
+  "index": 34,
+  "dll": "kernel32.dll",
+  "name": "VirtualFree",
+  "nargs": 3
+ },
+ {
+  "index": 35,
+  "dll": "kernel32.dll",
+  "name": "DeleteFileA",
+  "nargs": 1
+ },
+ {
+  "index": 36,
+  "dll": "kernel32.dll",
+  "name": "GetSystemTimeAsFileTime",
+  "nargs": 1
+ },
+ {
+  "index": 37,
+  "dll": "user32.dll",
+  "name": "MessageBoxA",
+  "nargs": 4
+ },
+ {
+  "index": 38,
+  "dll": "user32.dll",
+  "name": "RegisterClassA",
+  "nargs": 1
+ },
+ {
+  "index": 39,
+  "dll": "user32.dll",
+  "name": "RegisterClassExA",
+  "nargs": 1
+ },
+ {
+  "index": 40,
+  "dll": "user32.dll",
+  "name": "CreateWindowExA",
+  "nargs": 12
+ },
+ {
+  "index": 41,
+  "dll": "user32.dll",
+  "name": "ShowWindow",
+  "nargs": 2
+ },
+ {
+  "index": 42,
+  "dll": "user32.dll",
+  "name": "UpdateWindow",
+  "nargs": 1
+ },
+ {
+  "index": 43,
+  "dll": "user32.dll",
+  "name": "DestroyWindow",
+  "nargs": 1
+ },
+ {
+  "index": 44,
+  "dll": "user32.dll",
+  "name": "GetMessageA",
+  "nargs": 4
+ },
+ {
+  "index": 45,
+  "dll": "user32.dll",
+  "name": "PeekMessageA",
+  "nargs": 5
+ },
+ {
+  "index": 46,
+  "dll": "user32.dll",
+  "name": "TranslateMessage",
+  "nargs": 1
+ },
+ {
+  "index": 47,
+  "dll": "user32.dll",
+  "name": "DispatchMessageA",
+  "nargs": 1
+ },
+ {
+  "index": 48,
+  "dll": "user32.dll",
+  "name": "PostQuitMessage",
+  "nargs": 1
+ },
+ {
+  "index": 49,
+  "dll": "user32.dll",
+  "name": "PostMessageA",
+  "nargs": 4
+ },
+ {
+  "index": 50,
+  "dll": "user32.dll",
+  "name": "SendMessageA",
+  "nargs": 4
+ },
+ {
+  "index": 51,
+  "dll": "user32.dll",
+  "name": "DefWindowProcA",
+  "nargs": 4
+ },
+ {
+  "index": 52,
+  "dll": "user32.dll",
+  "name": "InvalidateRect",
+  "nargs": 3
+ },
+ {
+  "index": 53,
+  "dll": "user32.dll",
+  "name": "GetClientRect",
+  "nargs": 2
+ },
+ {
+  "index": 54,
+  "dll": "user32.dll",
+  "name": "GetWindowRect",
+  "nargs": 2
+ },
+ {
+  "index": 55,
+  "dll": "user32.dll",
+  "name": "SetWindowTextA",
+  "nargs": 2
+ },
+ {
+  "index": 56,
+  "dll": "user32.dll",
+  "name": "GetWindowTextA",
+  "nargs": 3
+ },
+ {
+  "index": 57,
+  "dll": "user32.dll",
+  "name": "SetTimer",
+  "nargs": 4
+ },
+ {
+  "index": 58,
+  "dll": "user32.dll",
+  "name": "KillTimer",
+  "nargs": 2
+ },
+ {
+  "index": 59,
+  "dll": "user32.dll",
+  "name": "GetKeyState",
+  "nargs": 1
+ },
+ {
+  "index": 60,
+  "dll": "user32.dll",
+  "name": "GetAsyncKeyState",
+  "nargs": 1
+ },
+ {
+  "index": 61,
+  "dll": "user32.dll",
+  "name": "GetSystemMetrics",
+  "nargs": 1
+ },
+ {
+  "index": 62,
+  "dll": "user32.dll",
+  "name": "BeginPaint",
+  "nargs": 2
+ },
+ {
+  "index": 63,
+  "dll": "user32.dll",
+  "name": "EndPaint",
+  "nargs": 2
+ },
+ {
+  "index": 64,
+  "dll": "user32.dll",
+  "name": "GetDC",
+  "nargs": 1
+ },
+ {
+  "index": 65,
+  "dll": "user32.dll",
+  "name": "ReleaseDC",
+  "nargs": 2
+ },
+ {
+  "index": 66,
+  "dll": "user32.dll",
+  "name": "LoadCursorA",
+  "nargs": 2
+ },
+ {
+  "index": 67,
+  "dll": "user32.dll",
+  "name": "LoadIconA",
+  "nargs": 2
+ },
+ {
+  "index": 68,
+  "dll": "user32.dll",
+  "name": "SetFocus",
+  "nargs": 1
+ },
+ {
+  "index": 69,
+  "dll": "user32.dll",
+  "name": "GetFocus",
+  "nargs": 0
+ },
+ {
+  "index": 70,
+  "dll": "user32.dll",
+  "name": "IsWindowVisible",
+  "nargs": 1
+ },
+ {
+  "index": 71,
+  "dll": "user32.dll",
+  "name": "MoveWindow",
+  "nargs": 6
+ },
+ {
+  "index": 72,
+  "dll": "user32.dll",
+  "name": "SetForegroundWindow",
+  "nargs": 1
+ },
+ {
+  "index": 73,
+  "dll": "user32.dll",
+  "name": "SetCapture",
+  "nargs": 1
+ },
+ {
+  "index": 74,
+  "dll": "user32.dll",
+  "name": "ReleaseCapture",
+  "nargs": 0
+ },
+ {
+  "index": 75,
+  "dll": "user32.dll",
+  "name": "GetCapture",
+  "nargs": 0
+ },
+ {
+  "index": 76,
+  "dll": "user32.dll",
+  "name": "SetCursor",
+  "nargs": 1
+ },
+ {
+  "index": 77,
+  "dll": "user32.dll",
+  "name": "GetCursorPos",
+  "nargs": 1
+ },
+ {
+  "index": 78,
+  "dll": "user32.dll",
+  "name": "SetCursorPos",
+  "nargs": 2
+ },
+ {
+  "index": 79,
+  "dll": "user32.dll",
+  "name": "GetWindowLongA",
+  "nargs": 2
+ },
+ {
+  "index": 80,
+  "dll": "user32.dll",
+  "name": "SetWindowLongA",
+  "nargs": 3
+ },
+ {
+  "index": 81,
+  "dll": "user32.dll",
+  "name": "SetWindowPos",
+  "nargs": 7
+ },
+ {
+  "index": 82,
+  "dll": "user32.dll",
+  "name": "IsWindow",
+  "nargs": 1
+ },
+ {
+  "index": 83,
+  "dll": "user32.dll",
+  "name": "FillRect",
+  "nargs": 3
+ },
+ {
+  "index": 84,
+  "dll": "user32.dll",
+  "name": "DrawTextA",
+  "nargs": 5
+ },
+ {
+  "index": 85,
+  "dll": "user32.dll",
+  "name": "GetDesktopWindow",
+  "nargs": 0
+ },
+ {
+  "index": 86,
+  "dll": "user32.dll",
+  "name": "EnableWindow",
+  "nargs": 2
+ },
+ {
+  "index": 87,
+  "dll": "user32.dll",
+  "name": "SetLayeredWindowAttributes",
+  "nargs": 4
+ },
+ {
+  "index": 88,
+  "dll": "gdi32.dll",
+  "name": "Rectangle",
+  "nargs": 5
+ },
+ {
+  "index": 89,
+  "dll": "gdi32.dll",
+  "name": "Ellipse",
+  "nargs": 5
+ },
+ {
+  "index": 90,
+  "dll": "gdi32.dll",
+  "name": "MoveToEx",
+  "nargs": 4
+ },
+ {
+  "index": 91,
+  "dll": "gdi32.dll",
+  "name": "LineTo",
+  "nargs": 3
+ },
+ {
+  "index": 92,
+  "dll": "gdi32.dll",
+  "name": "SetPixel",
+  "nargs": 4
+ },
+ {
+  "index": 93,
+  "dll": "gdi32.dll",
+  "name": "GetPixel",
+  "nargs": 3
+ },
+ {
+  "index": 94,
+  "dll": "gdi32.dll",
+  "name": "TextOutA",
+  "nargs": 5
+ },
+ {
+  "index": 95,
+  "dll": "gdi32.dll",
+  "name": "SetTextColor",
+  "nargs": 2
+ },
+ {
+  "index": 96,
+  "dll": "gdi32.dll",
+  "name": "SetBkColor",
+  "nargs": 2
+ },
+ {
+  "index": 97,
+  "dll": "gdi32.dll",
+  "name": "SetBkMode",
+  "nargs": 2
+ },
+ {
+  "index": 98,
+  "dll": "gdi32.dll",
+  "name": "CreateSolidBrush",
+  "nargs": 1
+ },
+ {
+  "index": 99,
+  "dll": "gdi32.dll",
+  "name": "CreatePen",
+  "nargs": 3
+ },
+ {
+  "index": 100,
+  "dll": "gdi32.dll",
+  "name": "DeleteObject",
+  "nargs": 1
+ },
+ {
+  "index": 101,
+  "dll": "gdi32.dll",
+  "name": "GetStockObject",
+  "nargs": 1
+ },
+ {
+  "index": 102,
+  "dll": "gdi32.dll",
+  "name": "SelectObject",
+  "nargs": 2
+ },
+ {
+  "index": 103,
+  "dll": "gdi32.dll",
+  "name": "BitBlt",
+  "nargs": 9
+ },
+ {
+  "index": 104,
+  "dll": "gdi32.dll",
+  "name": "CreateCompatibleDC",
+  "nargs": 1
+ },
+ {
+  "index": 105,
+  "dll": "gdi32.dll",
+  "name": "DeleteDC",
+  "nargs": 1
+ },
+ {
+  "index": 106,
+  "dll": "gdi32.dll",
+  "name": "CreateBitmap",
+  "nargs": 5
+ },
+ {
+  "index": 107,
+  "dll": "gdi32.dll",
+  "name": "GetTextExtentPoint32A",
+  "nargs": 4
+ },
+ {
+  "index": 108,
+  "dll": "gdi32.dll",
+  "name": "PatBlt",
+  "nargs": 6
+ },
+ {
+  "index": 109,
+  "dll": "gdi32.dll",
+  "name": "SetViewportOrgEx",
+  "nargs": 4
+ }
+]
